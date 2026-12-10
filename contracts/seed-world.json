@@ -1,0 +1,50 @@
+{
+  "events": [
+    {
+      "id": "evt-001",
+      "timestamp": "2026-12-09T15:00:00Z",
+      "type": "award",
+      "amount": 7,
+      "categoryId": "cat-kindness",
+      "description": "Helped tidy the reading corner"
+    },
+    {
+      "id": "evt-002",
+      "timestamp": "2026-12-10T10:30:00Z",
+      "type": "award",
+      "amount": 5,
+      "categoryId": "cat-homework",
+      "description": "Finished space math mission early"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-kindness",
+      "name": "Act of Kindness",
+      "active": true
+    },
+    {
+      "id": "cat-homework",
+      "name": "Homework Hero",
+      "active": true
+    }
+  ],
+  "wishlist": [
+    {
+      "id": "wish-001",
+      "name": "Lego rocket",
+      "kidNote": "For building a Mars launchpad",
+      "status": "pending"
+    }
+  ],
+  "dailyNotes": [
+    {
+      "date": "2026-12-09",
+      "text": "Practicing patience and finishing checklists before screen time.",
+      "lastEditedBy": "parent"
+    }
+  ],
+  "config": {
+    "parentPIN": "1234"
+  }
+}
