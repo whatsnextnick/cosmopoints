@@ -5,8 +5,8 @@ As a kid, I want the app to use a neon-on-space theme with a small animation on 
 ## Acceptance criteria
 
 1. Opening the Kid Mission Dashboard renders the root container `div#kid-dashboard` with `data-theme="neon-space"` and dark space styling with neon accents.
-2. When a normal award occurs without crossing 30 points (12 + 5 -> 17), `div#celebration-banner` enters the subtle award celebration state (`celebration_level = "award"`).
-3. When an award crosses 30 points (28 + 5 -> 3 with "+$5" deposit), `div#celebration-banner` enters the full deposit celebration state (`celebration_level = "deposit"`) displaying "+$5".
+2. When a normal award occurs without crossing 30 points (12 + 5 -> 17), `div#celebration-banner` enters the subtle award celebration state (`data-celebration="award"`).
+3. When an award crosses 30 points (28 + 5 -> 3 with "+$5" deposit), `div#celebration-banner` enters the full deposit celebration state (`data-celebration="deposit"`) displaying "+$5".
 
 ## What must not change
 

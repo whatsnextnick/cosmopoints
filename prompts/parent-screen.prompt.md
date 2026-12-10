@@ -11,18 +11,18 @@
 
 ## Domain decisions
 
-- **Fail-closed PIN gate:** `parent-screen` always starts locked (`unlocked: false`) unless `state.unlocked === true`. While locked, parent-only controls (`form#award-form`, `form#deduct-form`, category management, wishlist pricing, `form#pin-change-form`) are hidden and any parent action event is rejected with zero state mutation.
-- **PIN verification via config port:** Submitting `form#pin-form` calls `storage.read_config({ key: "config" })` and compares the entered `pin` literally against `config.parentPIN`. A wrong PIN displays a friendly rejection message in `p#pin-error`, keeps `unlocked: false`, and makes **zero** calls to `storage.write_config` or `core.*` mutators. A matching PIN sets `unlocked: true`, clears `pin_error`, and reveals mission control for the session.
-- **PIN update:** While unlocked, submitting `form#pin-change-form` with a non-empty trimmed `newPin` calls `storage.write_config({ key: "config", value: { parentPIN: newPin } })`. Empty or whitespace-only PINs fail closed with an error in `p#pin-change-error` and zero writes.
+- **Fail-closed PIN gate:** `parent-screen` always starts locked (`unlocked: false`) unless `state.unlocked === true`. While locked, parent-only controls (`form#award-form`, `form#deduct-form`, category management, wishlist pricing, `form#pin-change-form`) are hidden, and any parent action event submitted while `unlocked: false` is rejected by setting `pin_error` to `"Parent PIN required."` with zero state mutation and zero storage writes.
+- **PIN verification via config port:** Submitting `form#pin-form` calls `storage.read_config({ key: "config" })` and verifies that `config` exists, `config.parentPIN` is a non-empty string, and the entered `pin` matches `config.parentPIN` literally. If `storage.read_config` returns `{ value: null }`, a missing/empty `parentPIN`, or throws a storage error, or if `pin` does not match, fail closed: set `pin_error` to a friendly non-empty message, keep `unlocked: false`, and make **zero** calls to `storage.write_config` or `core.*` mutators. A matching PIN sets `unlocked: true`, clears `pin_error` to `null`, and reveals mission control for the session.
+- **PIN update:** While unlocked, submitting `form#pin-change-form` with a non-empty trimmed `newPin` calls `storage.write_config({ key: "config", value: { parentPIN: newPin } })`, sets `pin_updated: true`, and clears `pin_change_error` to `null`. Empty or whitespace-only PINs fail closed with a non-empty `pin_change_error`, `pin_updated: false`, and zero writes.
 - **Parent core boundaries:** While unlocked, this screen calls `core.balance`, `core.history`, `core.award`, `core.deduct`, `core.list_categories`, `core.create_category`, `core.rename_category`, `core.retire_category`, `core.list_wishlist`, `core.price_wishlist_item`, `core.list_notes`, and `core.save_daily_note`.
-- **Strict integer parsing before mutation:** Numeric form fields (`amount`, `costPoints`) must match a positive integer string (`/^[1-9]\d*$/`). Non-integer (`"2.5"`), zero (`"0"`), negative, or empty strings fail closed immediately with an error message (`p#award-error`, `p#deduct-error`, or `p#price-error`) and zero state mutation.
-- **Inert text rendering (XSS guardrail):** All user-entered strings (event descriptions, category names, wishlist names/notes, daily notes) are HTML-escaped (`&`, `<`, `>`, `"`, `'`) so payloads such as `<script>alert(1)</script>` render strictly as literal escaped text inside `ul#mission-log` and never execute.
-- **Active-only dropdowns with preserved history labels:** `select#award-category` and `select#deduct-category` render only categories where `active === true` (via `core.list_categories`). Past history rows in `ul#mission-log` keep displaying the original category name even after a category is retired.
+- **Strict integer parsing before mutation:** Numeric form fields (`amount`, `costPoints`) must match a positive integer string (`/^[1-9]\d*$/`). Non-integer (`"2.5"`), zero (`"0"`), negative, or empty strings fail closed immediately with a non-empty error message (`award_error`, `deduct_error`, or `price_error`) and zero state mutation.
+- **Inert text rendering (XSS guardrail):** All user-entered strings (event descriptions, category names, wishlist names/notes, daily notes) are HTML-escaped (`&`, `<`, `>`, `"`, `'`) so payloads such as `<script>alert(1)</script>` render strictly as literal escaped text inside `ul#mission-log` and never execute. Submitted form inputs are cleared on success (and HTML-escaped if ever re-rendered) so raw HTML/script never leaks into `html`.
+- **Active-only dropdowns with preserved history labels:** `select#award-category` and `select#deduct-category` render only categories in `state.active_categories` (where `active === true`, loaded via `core.list_categories`). Past history rows in `ul#mission-log` keep displaying the original category name even after a category is retired.
 
-## Injected config port
+## Ports
 
-- `storage.read_config({ key: "config" })` -> `{ value: { parentPIN } }`
-- `storage.write_config({ key: "config", value: { parentPIN } })` -> persists updated `Config` (never called on wrong PIN or empty PIN).
+- `storage.read_config({ key: "config" })` -> `{ value: { parentPIN } | null }`
+- `storage.write_config({ key: "config", value: { parentPIN } })` -> persists updated `Config` (never called on wrong PIN, missing PIN, or empty PIN).
 
 ## Screen layout and HTML contract
 
@@ -43,17 +43,18 @@
 | Event | Action | State & UI result |
 |---|---|---|
 | `submit` on `pin-form` (`fields: { pin }`) | Calls `storage.read_config` | Match -> `unlocked: true`, loads dashboard state. Mismatch -> `unlocked: false`, sets `pin_error`, 0 writes. |
-| `button` on `lock-parent` | Locks session | Sets `unlocked: false`, hides parent controls. |
-| `submit` on `award-form` (`fields: { amount, categoryId, description? }`) | Validates positive integer + category, calls `core.award` | On success: refreshes `balance`, `events`, sets `celebration_level` (`"deposit"` if `deposit_triggered` else `"award"`), clears `award_error`. On failure: sets `award_error`, 0 saves. |
-| `submit` on `deduct-form` (`fields: { amount, categoryId, description? }`) | Validates positive integer + category, calls `core.deduct` | On success: refreshes `balance`, `events`, clears `deduct_error`. On failure: sets `deduct_error`, 0 saves. |
-| `submit` on `category-create-form` (`fields: { name }`) | Calls `core.create_category` | On success: refreshes active `categories`, clears `category_error`. On failure: sets `category_error`, 0 saves. |
-| `submit` on `category-rename-form` (`fields: { categoryId, name }`) | Calls `core.rename_category` | On success: refreshes active `categories`, clears `category_error`. On failure: sets `category_error`, 0 saves. |
-| `submit` on `category-retire-form` (`fields: { categoryId }`) | Calls `core.retire_category` | On success: removes category from active `categories` while `events` keeps its label, clears `category_error`. |
-| `submit` on `wishlist-price-form` (`fields: { wishlistItemId, costPoints }`) | Validates positive integer, calls `core.price_wishlist_item` | On success: updates item to `"priced"` with `costPoints`, clears `price_error`. On failure: sets `price_error`, 0 saves. |
-| `submit` on `daily-note-form` (`fields: { text, date? }`) | Calls `core.save_daily_note` with `editor: "parent"` | On success: updates `today_note`, clears `note_error`. On failure: sets `note_error`, 0 saves. |
-| `submit` on `pin-change-form` (`fields: { newPin }`) | Calls `storage.write_config` | On non-empty `newPin`: saves new PIN, sets `pin_updated: true`, clears `pin_change_error`. On empty: sets `pin_change_error`, 0 writes. |
+| `button` on `lock-parent` | Locks session | Sets `unlocked: false`, `pin_updated: false`, clears `pin_error`, hides parent controls. |
+| `submit` on `award-form` (`fields: { amount, categoryId, description? }`) | Validates positive integer + category, calls `core.award` then refreshes `core.history` | On success: updates `balance`, `events`, sets `celebration_level` (`"deposit"` if `deposit_triggered` else `"award"`), clears `award_error` to `null`. On failure: sets non-empty `award_error`, 0 saves. |
+| `submit` on `deduct-form` (`fields: { amount, categoryId, description? }`) | Validates positive integer + category, calls `core.deduct` then refreshes `core.history` | On success: updates `balance`, `events`, clears `deduct_error` to `null`. On failure: sets non-empty `deduct_error`, 0 saves. |
+| `submit` on `category-create-form` (`fields: { name }`) | Calls `core.create_category` | On success: updates `active_categories` (active-only) and refreshes `events` via `core.history`, clears `category_error` to `null`. On failure: sets non-empty `category_error`, 0 saves. |
+| `submit` on `category-rename-form` (`fields: { categoryId, name }`) | Calls `core.rename_category` | On success: updates `active_categories` (active-only) and refreshes `events` via `core.history`, clears `category_error` to `null`. On failure: sets non-empty `category_error`, 0 saves. |
+| `submit` on `category-retire-form` (`fields: { categoryId }`) | Calls `core.retire_category` | On success: removes the retired category from `active_categories` while refreshing `events` via `core.history` so past rows keep their original `categoryName`, clears `category_error` to `null`. |
+| `submit` on `wishlist-price-form` (`fields: { wishlistItemId, costPoints }`) | Validates positive integer, calls `core.price_wishlist_item` | On success: updates `wishlist` (item moves to `"priced"` with `costPoints`), clears `price_error` to `null`. On failure: sets non-empty `price_error`, 0 saves. |
+| `submit` on `daily-note-form` (`fields: { text, date? }`) | Calls `core.save_daily_note` with `editor: "parent"` | On success: updates `today_note` and `past_notes`, clears `note_error` to `null`. On failure: sets non-empty `note_error`, 0 saves. |
+| `submit` on `pin-change-form` (`fields: { newPin }`) | Calls `storage.write_config` | On non-empty `newPin`: saves new PIN, sets `pin_updated: true`, clears `pin_change_error` to `null`. On empty: sets non-empty `pin_change_error`, `pin_updated: false`, 0 writes. |
 
 ## Returned state fields
 
 Both `render` and `handle_event` return `{ html, state }` where `state` contains:
-`theme` (`"neon-space"`), `unlocked`, `balance`, `celebration_level`, `active_categories`, `events`, `wishlist`, `today`, `today_note`, `past_notes`, `pin_error`, `pin_change_error`, `pin_updated`, `award_error`, `deduct_error`, `category_error`, `price_error`, `note_error`.
+- `theme` (`"neon-space"`), `unlocked` (`false` initially unless passed `true`), `balance`, `celebration_level` (`"none"`, `"award"`, or `"deposit"`), `active_categories` (active categories only), `events`, `wishlist`, `today`, `today_note` (`null` when absent), `past_notes`, `pin_updated` (`false` initially and on lock; `true` after successful PIN change).
+- Error fields: `pin_error`, `pin_change_error`, `award_error`, `deduct_error`, `category_error`, `price_error`, `note_error` — each is `null` when cleared and a non-empty string when an error is active.

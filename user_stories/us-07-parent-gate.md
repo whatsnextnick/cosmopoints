@@ -7,7 +7,7 @@ As a parent, I want parent-only actions locked behind a parent PIN that rejects 
 1. Opening Parent Mission Control starts in the locked state with `form#pin-form` visible and parent award, deduct, category, and pricing controls hidden.
 2. Submitting `form#pin-form` with wrong PIN "9999" (when configured PIN is "1234") shows a friendly rejection message in `p#pin-error`, keeps controls locked, and saves nothing.
 3. Submitting `form#pin-form` with the configured PIN "1234" unlocks Parent Mission Control for the session and reveals `form#award-form` and parent controls.
-4. Once unlocked, submitting `form#pin-change-form` with a new non-empty PIN "5678" updates `Config.parentPIN` to "5678".
+4. Once unlocked, submitting `form#pin-change-form` with a new non-empty PIN "5678" updates the saved parent PIN to "5678" so future unlocks require "5678".
 
 ## Rules to check
 

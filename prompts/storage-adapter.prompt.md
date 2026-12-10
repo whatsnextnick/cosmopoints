@@ -34,23 +34,30 @@ This thin adapter owns browser `localStorage` persistence and Day-0 local shell 
 }
 ```
 
-- **Exact port bindings:**
-  - `storage.load_world({ key: "world" })`: reads `"cosmopoints.world.v1"` from `localStorage`, validates JSON structure, and returns `{ value: envelope.world }` (or seeded default empty arrays + default PIN `"1234"` on a brand-new empty browser profile when the key is absent).
-  - `storage.save_world({ key: "world", value: world })`: merges `world` with current `config` inside `"cosmopoints.world.v1"` and writes atomically via `localStorage.setItem`.
-  - `storage.read_config({ key: "config" })`: reads `"cosmopoints.world.v1"` and returns `{ value: envelope.config }`.
-  - `storage.write_config({ key: "config", value: config })`: updates `envelope.config` without altering `envelope.world` and writes atomically via `localStorage.setItem`.
-- **App shell bootstrap:** Mounts a single static browser app with a top role switch between `kid-screen` (default on load) and `parent-screen` (always starts locked), wired to the same `storage` port and `core` module. Zero external network calls.
+## Ports
+
+Exact port bindings implemented for the linked checkable prompts:
+
+- `storage.load_world({ key: "world" })`: reads `"cosmopoints.world.v1"` from `localStorage`. When the key is absent (brand-new browser profile), returns `{ value: { events: [], categories: [], wishlist: [], dailyNotes: [] } }`. When present, parses and validates JSON structure and returns `{ value: envelope.world }` (throwing `storage_corrupt` if malformed).
+- `storage.save_world({ key: "world", value: world })`: reads current `"cosmopoints.world.v1"` (or default config `{ parentPIN: "1234" }` when absent; throws `storage_corrupt` without overwriting if existing JSON is corrupt), merges `world` with `config`, and writes atomically via `localStorage.setItem`.
+- `storage.read_config({ key: "config" })`: reads `"cosmopoints.world.v1"`. When the key is absent (brand-new browser profile), returns `{ value: { parentPIN: "1234" } }`. When present, validates JSON structure and returns `{ value: envelope.config }` (throwing `storage_corrupt` if malformed).
+- `storage.write_config({ key: "config", value: config })`: reads current `"cosmopoints.world.v1"` (or empty default world when absent; throws `storage_corrupt` without overwriting if existing JSON is corrupt), updates `envelope.config` without altering `envelope.world`, and writes atomically via `localStorage.setItem`.
+
+## App shell bootstrap and cross-screen handoff
+
+- Mounts a single static browser app with a top role switch between `kid-screen` (default on load) and `parent-screen` (always starts locked), wired to the same `storage` port and `core` module. Zero external network calls.
+- **Celebration handoff (Journey J1):** When an award on `parent-screen` sets `celebration_level` to `"award"` or `"deposit"`, the shell forwards that `celebration_level` into `kid-screen`'s next `render` state so the kid sees the corresponding celebration banner until dismissed.
 
 ## 2. Error mapping and failure behavior
 
-All storage errors fail closed — never silently wipe valid user data or partially mutate stored state:
+All storage errors fail closed by throwing a structured error `{ code, message }` — never silently wiping valid user data or partially mutating stored state:
 
 | Host failure | Observable behavior |
 |---|---|
-| `localStorage` unavailable (private browsing / security restriction) | Throws/returns structured `{ code: "storage_unavailable", message: "Local browser storage is unavailable." }` and renders a non-destructive warning banner without losing in-memory view. |
-| `QuotaExceededError` on `setItem` | Fails closed with `{ code: "storage_quota_exceeded", message: "Browser storage is full; changes were not saved." }`; previous stored snapshot remains intact. |
-| Corrupt or non-JSON payload in `"cosmopoints.world.v1"` | Fails closed with `{ code: "storage_corrupt", message: "Saved mission data could not be read." }`; does not overwrite the corrupt key automatically without an explicit user reset action. |
-| Missing required top-level fields (`world` or `config`) | Fails closed with `{ code: "storage_corrupt" }` rather than fabricating partial records. |
+| `localStorage` unavailable (private browsing / security restriction) | Throws `{ code: "storage_unavailable", message: "Local browser storage is unavailable." }`; the shell renders a non-destructive warning banner without losing in-memory view. |
+| `QuotaExceededError` on `setItem` | Throws `{ code: "storage_quota_exceeded", message: "Browser storage is full; changes were not saved." }`; previous stored snapshot remains intact. |
+| Corrupt or non-JSON payload in `"cosmopoints.world.v1"` | Throws `{ code: "storage_corrupt", message: "Saved mission data could not be read." }` on both reads and writes; never overwrites the corrupt key without an explicit user reset action. |
+| Missing required top-level fields (`world` or `config`) | Throws `{ code: "storage_corrupt", message: "Saved mission data is incomplete." }` rather than fabricating partial records. |
 
 ## 3. Real-host verification cases
 
