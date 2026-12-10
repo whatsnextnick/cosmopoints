@@ -1,0 +1,131 @@
+{
+  "entry_path": "prompts/core.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-09T15:00:00Z",
+            "type": "award",
+            "amount": 10,
+            "categoryId": "cat-homework",
+            "description": "Completed math mission"
+          }
+        ],
+        "categories": [
+          {"id": "cat-homework", "name": "Homework Hero", "active": true}
+        ],
+        "wishlist": [],
+        "dailyNotes": []
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "deduct-valid-4",
+      "op": "deduct",
+      "input": {
+        "amount": 4,
+        "categoryId": "cat-homework",
+        "description": "Skipped reading",
+        "timestamp": "2026-12-10T11:00:00Z",
+        "event_id": "evt-002"
+      },
+      "checks": {
+        "1": [
+          ["result", "/balance", "=", 6],
+          ["result", "", "integer_relation", {"left": {"sum": [{"field": "/balance"}, {"field": "/event/amount"}]}, "compare": "eq", "right": {"integer": "10"}}],
+          ["world", "/kv/world/events", "count", 2],
+          ["world", "/kv/world/events/1/type", "=", "deduct"],
+          ["world", "/kv/world/events/1/amount", "=", 4],
+          ["world", "/kv/world/events/1/description", "=", "Skipped reading"]
+        ]
+      }
+    },
+    {
+      "id": "deduct-to-3",
+      "op": "deduct",
+      "input": {
+        "amount": 3,
+        "categoryId": "cat-homework",
+        "description": "Missed timer",
+        "timestamp": "2026-12-10T11:10:00Z",
+        "event_id": "evt-003"
+      },
+      "checks": {
+        "1": [["result", "/balance", "=", 3]]
+      }
+    },
+    {
+      "id": "deduct-oversized-5-rejected",
+      "op": "deduct",
+      "input": {
+        "amount": 5,
+        "categoryId": "cat-homework",
+        "description": "Too large",
+        "timestamp": "2026-12-10T11:20:00Z"
+      },
+      "checks": {
+        "2": [
+          ["error", "=", "insufficient_balance"],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/events", "count", 3]
+        ]
+      }
+    },
+    {
+      "id": "deduct-fractional-rejected",
+      "op": "deduct",
+      "input": {
+        "amount": 1.5,
+        "categoryId": "cat-homework",
+        "description": "Fractional"
+      },
+      "checks": {
+        "3": [
+          ["error", "=", "invalid_amount"],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/events", "count", 3]
+        ]
+      }
+    },
+    {
+      "id": "deduct-zero-rejected",
+      "op": "deduct",
+      "input": {
+        "amount": 0,
+        "categoryId": "cat-homework"
+      },
+      "checks": {
+        "3": [
+          ["error", "=", "invalid_amount"],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/events", "count", 3]
+        ]
+      }
+    }
+  ]
+}

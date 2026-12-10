@@ -1,0 +1,152 @@
+{
+  "entry_path": "prompts/parent-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-09T15:00:00Z",
+            "type": "award",
+            "amount": 12,
+            "categoryId": "cat-kindness",
+            "description": "Helped tidy the reading corner"
+          }
+        ],
+        "categories": [
+          {"id": "cat-kindness", "name": "Act of Kindness", "active": true},
+          {"id": "cat-homework", "name": "Homework Hero", "active": true}
+        ],
+        "wishlist": [],
+        "dailyNotes": []
+      },
+      "config": {"parentPIN": "1234"}
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.read_config": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.write_config": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "open-unlocked",
+      "op": "render",
+      "input": {"state": {"unlocked": true, "today": "2026-12-10"}},
+      "checks": {
+        "1": [["html_exists", "form#award-form"]]
+      }
+    },
+    {
+      "id": "award-valid",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "open-unlocked#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "award-form",
+          "fields": {
+            "amount": "5",
+            "categoryId": "cat-kindness",
+            "description": "Shared toys with sister"
+          }
+        }
+      },
+      "checks": {
+        "1": [
+          ["result", "/state/balance", "=", 17],
+          ["result", "", "integer_relation", {"left": {"field": "/state/balance"}, "compare": "eq", "right": {"sum": [{"integer": "12"}, {"integer": "5"}]}}],
+          ["world", "/kv/world/events", "count", 2],
+          ["world", "/kv/world/events/1/type", "=", "award"],
+          ["world", "/kv/world/events/1/amount", "=", 5],
+          ["world", "/kv/world/events/1/categoryId", "=", "cat-kindness"],
+          ["world", "/kv/world/events/1/description", "=", "Shared toys with sister"]
+        ]
+      }
+    },
+    {
+      "id": "award-fractional-rejected",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "award-valid#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "award-form",
+          "fields": {
+            "amount": "2.5",
+            "categoryId": "cat-kindness",
+            "description": "Half a chore"
+          }
+        }
+      },
+      "checks": {
+        "2": [
+          ["result", "/state/award_error", "exists"],
+          ["result", "/state/balance", "=", 17],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/events", "count", 2]
+        ]
+      }
+    },
+    {
+      "id": "award-xss-inert",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "award-fractional-rejected#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "award-form",
+          "fields": {
+            "amount": "2",
+            "categoryId": "cat-homework",
+            "description": "<script>alert(1)</script>"
+          }
+        }
+      },
+      "checks": {
+        "3": [
+          ["world", "/kv/world/events/2/description", "=", "<script>alert(1)</script>"],
+          ["html_text", "ul#mission-log", "contains", "<script>alert(1)</script>"],
+          ["result", "/html", "not_contains", "<script>alert(1)</script>"]
+        ]
+      }
+    }
+  ]
+}

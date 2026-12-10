@@ -1,0 +1,126 @@
+{
+  "entry_path": "prompts/kid-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [],
+        "categories": [],
+        "wishlist": [],
+        "dailyNotes": [
+          {
+            "date": "2026-12-09",
+            "text": "Practicing patience and finishing checklists before screen time.",
+            "lastEditedBy": "parent"
+          }
+        ]
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "open-notes",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10"}},
+      "checks": {
+        "1": [["html_exists", "form#daily-note-form"]],
+        "3": [
+          ["html_exists", "ul#past-notes"],
+          ["result", "/state/past_notes", "count", 1],
+          ["result", "/state/past_notes/0/date", "=", "2026-12-09"]
+        ]
+      }
+    },
+    {
+      "id": "kid-writes-today",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "open-notes#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "daily-note-form",
+          "fields": {
+            "date": "2026-12-10",
+            "text": "Mastering multiplication facts",
+            "editor": "kid"
+          }
+        }
+      },
+      "checks": {
+        "1": [
+          ["result", "/state/today_note/date", "=", "2026-12-10"],
+          ["result", "/state/today_note/text", "=", "Mastering multiplication facts"],
+          ["result", "/state/today_note/lastEditedBy", "=", "kid"],
+          ["world", "/kv/world/dailyNotes", "count", 2]
+        ]
+      }
+    },
+    {
+      "id": "parent-updates-today",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "kid-writes-today#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "daily-note-form",
+          "fields": {
+            "date": "2026-12-10",
+            "text": "Proud of your calm focus today",
+            "editor": "parent"
+          }
+        }
+      },
+      "checks": {
+        "2": [
+          ["result", "/state/today_note/text", "=", "Proud of your calm focus today"],
+          ["result", "/state/today_note/lastEditedBy", "=", "parent"],
+          ["world", "/kv/world/dailyNotes", "count", 2]
+        ]
+      }
+    },
+    {
+      "id": "past-date-edit-rejected",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "parent-updates-today#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "daily-note-form",
+          "fields": {
+            "date": "2026-12-09",
+            "text": "Trying to rewrite yesterday",
+            "editor": "kid"
+          }
+        }
+      },
+      "checks": {
+        "3": [
+          ["result", "/state/note_error", "exists"],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/dailyNotes/0/text", "=", "Practicing patience and finishing checklists before screen time."]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "entry_path": "prompts/kid-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-08T10:00:00Z",
+            "type": "award",
+            "amount": 60,
+            "categoryId": "cat-kindness",
+            "description": "Big week"
+          },
+          {
+            "id": "evt-002",
+            "timestamp": "2026-12-08T10:00:01Z",
+            "type": "deposit",
+            "amount": 30,
+            "description": "+$5 automatic deposit"
+          },
+          {
+            "id": "evt-003",
+            "timestamp": "2026-12-09T12:00:00Z",
+            "type": "deduct",
+            "amount": 4,
+            "categoryId": "cat-homework",
+            "description": "Forgot reading log"
+          },
+          {
+            "id": "evt-004",
+            "timestamp": "2026-12-10T09:00:00Z",
+            "type": "redeem",
+            "amount": 20,
+            "wishlistItemId": "wish-001",
+            "description": "Lego rocket"
+          }
+        ],
+        "categories": [
+          {"id": "cat-kindness", "name": "Act of Kindness", "active": true},
+          {"id": "cat-homework", "name": "Homework Hero", "active": true}
+        ],
+        "wishlist": [
+          {"id": "wish-001", "name": "Lego rocket", "costPoints": 20, "status": "redeemed"}
+        ],
+        "dailyNotes": []
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "render-history",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10"}},
+      "checks": {
+        "1": [
+          ["html_exists", "ul#mission-log"],
+          ["result", "/state/events", "count", 4],
+          ["result", "/state/events/0/id", "=", "evt-004"],
+          ["result", "/state/events/3/id", "=", "evt-001"],
+          ["calls", "storage.save_world", "=", 0]
+        ],
+        "2": [
+          ["result", "/state/events/0/signed_amount", "=", "-20"],
+          ["result", "/state/events/1/signed_amount", "=", "-4"],
+          ["result", "/state/events/2/signed_amount", "=", "+$5 (-30)"],
+          ["result", "/state/events/3/signed_amount", "=", "+60"]
+        ],
+        "3": [
+          ["html_exists", "li[data-event-type='deposit']"],
+          ["html_exists", "li[data-event-type='redeem']"]
+        ]
+      }
+    }
+  ]
+}

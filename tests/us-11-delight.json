@@ -1,0 +1,90 @@
+{
+  "entry_path": "prompts/kid-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-09T15:00:00Z",
+            "type": "award",
+            "amount": 17,
+            "categoryId": "cat-kindness",
+            "description": "Normal award"
+          }
+        ],
+        "categories": [
+          {"id": "cat-kindness", "name": "Act of Kindness", "active": true}
+        ],
+        "wishlist": [],
+        "dailyNotes": []
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "render-award-celebration",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10", "celebration_level": "award"}},
+      "checks": {
+        "1": [
+          ["html_attr", "div#kid-dashboard", "data-theme", "=", "neon-space"],
+          ["result", "/state/theme", "=", "neon-space"]
+        ],
+        "2": [
+          ["html_attr", "div#celebration-banner", "data-celebration", "=", "award"],
+          ["result", "/state/celebration_level", "=", "award"]
+        ]
+      }
+    },
+    {
+      "id": "render-deposit-celebration",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10", "celebration_level": "deposit"}},
+      "checks": {
+        "3": [
+          ["html_attr", "div#celebration-banner", "data-celebration", "=", "deposit"],
+          ["html_text", "div#celebration-banner", "contains", "+$5"],
+          ["result", "/state/celebration_level", "=", "deposit"]
+        ]
+      }
+    },
+    {
+      "id": "dismiss-celebration",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "render-deposit-celebration#/state"},
+        "event": {"kind": "button", "target": "dismiss-celebration", "value": null}
+      },
+      "checks": {
+        "3": [
+          ["result", "/state/celebration_level", "=", "none"],
+          ["result", "/state/balance", "=", 17],
+          ["calls", "storage.save_world", "=", 0]
+        ]
+      }
+    }
+  ]
+}

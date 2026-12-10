@@ -1,0 +1,78 @@
+{
+  "entry_path": "prompts/kid-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-09T15:00:00Z",
+            "type": "award",
+            "amount": 7,
+            "categoryId": "cat-kindness",
+            "description": "Helped tidy the reading corner"
+          },
+          {
+            "id": "evt-002",
+            "timestamp": "2026-12-10T10:30:00Z",
+            "type": "award",
+            "amount": 5,
+            "categoryId": "cat-homework",
+            "description": "Finished space math mission early"
+          }
+        ],
+        "categories": [
+          {"id": "cat-kindness", "name": "Act of Kindness", "active": true},
+          {"id": "cat-homework", "name": "Homework Hero", "active": true}
+        ],
+        "wishlist": [],
+        "dailyNotes": []
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "open-gauge",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10"}},
+      "checks": {
+        "1": [
+          ["html_text", "span#balance", "=", "12"],
+          ["result", "/state/balance", "=", 12],
+          ["calls", "storage.save_world", "=", 0]
+        ],
+        "2": [
+          ["html_text", "span#gauge-progress", "=", "12/30"],
+          ["html_text", "span#points-to-go", "=", "18 points to go"],
+          ["result", "", "integer_relation", {"left": {"sum": [{"field": "/state/balance"}, {"field": "/state/points_to_go"}]}, "compare": "eq", "right": {"integer": "30"}}]
+        ],
+        "3": [
+          ["html_attr", "div#kid-dashboard", "data-theme", "=", "neon-space"],
+          ["result", "/state/theme", "=", "neon-space"]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "entry_path": "prompts/kid-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [],
+        "categories": [],
+        "wishlist": [],
+        "dailyNotes": []
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "open-kid",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10"}},
+      "checks": {
+        "1": [["html_exists", "form#wishlist-add-form"]]
+      }
+    },
+    {
+      "id": "add-lego-rocket",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "open-kid#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "wishlist-add-form",
+          "fields": {
+            "name": "Lego rocket",
+            "kidNote": "For building a Mars launchpad"
+          }
+        }
+      },
+      "checks": {
+        "1": [
+          ["world", "/kv/world/wishlist", "count", 1],
+          ["world", "/kv/world/wishlist/0/name", "=", "Lego rocket"],
+          ["world", "/kv/world/wishlist/0/kidNote", "=", "For building a Mars launchpad"],
+          ["world", "/kv/world/wishlist/0/status", "=", "pending"],
+          ["html_text", "ul#wishlist-list", "contains", "awaiting price"]
+        ]
+      }
+    },
+    {
+      "id": "reject-empty-name",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "add-lego-rocket#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "wishlist-add-form",
+          "fields": {
+            "name": "   ",
+            "kidNote": "No name"
+          }
+        }
+      },
+      "checks": {
+        "2": [
+          ["result", "/state/wishlist_error", "exists"],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/wishlist", "count", 1]
+        ]
+      }
+    },
+    {
+      "id": "xss-wishlist-inert",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "reject-empty-name#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "wishlist-add-form",
+          "fields": {
+            "name": "<img src=x onerror=alert(1)>",
+            "kidNote": "<script>alert(1)</script>"
+          }
+        }
+      },
+      "checks": {
+        "3": [
+          ["world", "/kv/world/wishlist", "count", 2],
+          ["result", "/html", "not_contains", "<script>alert(1)</script>"],
+          ["html_text", "ul#wishlist-list", "contains", "<script>alert(1)</script>"]
+        ]
+      }
+    }
+  ]
+}

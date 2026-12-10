@@ -1,0 +1,187 @@
+{
+  "entry_path": "prompts/parent-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-09T15:00:00Z",
+            "type": "award",
+            "amount": 10,
+            "categoryId": "cat-kindness",
+            "description": "Initial 10 points"
+          }
+        ],
+        "categories": [
+          {"id": "cat-kindness", "name": "Act of Kindness", "active": true}
+        ],
+        "wishlist": [
+          {
+            "id": "wish-001",
+            "name": "Lego rocket",
+            "kidNote": "For building a Mars launchpad",
+            "status": "pending"
+          }
+        ],
+        "dailyNotes": []
+      },
+      "config": {"parentPIN": "1234"}
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.read_config": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.write_config": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "parent-open",
+      "op": "render",
+      "input": {"state": {"unlocked": true, "today": "2026-12-10"}},
+      "checks": {
+        "1": [["html_exists", "form#wishlist-price-form"]]
+      }
+    },
+    {
+      "id": "parent-price-20",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "parent-open#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "wishlist-price-form",
+          "fields": {
+            "wishlistItemId": "wish-001",
+            "costPoints": "20"
+          }
+        }
+      },
+      "checks": {
+        "1": [
+          ["world", "/kv/world/wishlist/0/status", "=", "priced"],
+          ["world", "/kv/world/wishlist/0/costPoints", "=", 20],
+          ["html_text", "ul#wishlist-list", "contains", "20 pts"]
+        ]
+      }
+    },
+    {
+      "id": "kid-view-shortfall",
+      "entry_path": "prompts/kid-screen.prompt.md",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10"}},
+      "checks": {
+        "2": [
+          ["html_attr", "button#redeem-wish-001", "disabled", "=", "true"],
+          ["html_text", "ul#wishlist-list", "contains", "10 more points to go"],
+          ["result", "/state/wishlist/0/can_redeem", "=", false],
+          ["result", "/state/wishlist/0/points_needed", "=", 10]
+        ]
+      }
+    },
+    {
+      "id": "kid-redeem-rejected-at-10",
+      "entry_path": "prompts/kid-screen.prompt.md",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "kid-view-shortfall#/state"},
+        "event": {"kind": "button", "target": "redeem-wish-001", "value": null}
+      },
+      "checks": {
+        "2": [
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/wishlist/0/status", "=", "priced"],
+          ["world", "/kv/world/events", "count", 1]
+        ]
+      }
+    },
+    {
+      "id": "parent-award-15-to-reach-25",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "parent-price-20#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "award-form",
+          "fields": {
+            "amount": "15",
+            "categoryId": "cat-kindness",
+            "description": "Extra chores"
+          }
+        }
+      },
+      "checks": {
+        "3": [["result", "/state/balance", "=", 25]]
+      }
+    },
+    {
+      "id": "kid-view-affordable",
+      "entry_path": "prompts/kid-screen.prompt.md",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10"}},
+      "checks": {
+        "3": [
+          ["result", "/state/balance", "=", 25],
+          ["result", "/state/wishlist/0/can_redeem", "=", true]
+        ]
+      }
+    },
+    {
+      "id": "kid-redeem-at-25",
+      "entry_path": "prompts/kid-screen.prompt.md",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "kid-view-affordable#/state"},
+        "event": {"kind": "button", "target": "redeem-wish-001", "value": null}
+      },
+      "checks": {
+        "3": [
+          ["result", "/state/balance", "=", 5],
+          ["result", "", "integer_relation", {"left": {"sum": [{"field": "/state/balance"}, {"integer": "20"}]}, "compare": "eq", "right": {"integer": "25"}}],
+          ["world", "/kv/world/wishlist/0/status", "=", "redeemed"],
+          ["world", "/kv/world/events", "count", 3],
+          ["world", "/kv/world/events/2/type", "=", "redeem"],
+          ["world", "/kv/world/events/2/amount", "=", 20],
+          ["world", "/kv/world/events/2/wishlistItemId", "=", "wish-001"]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "entry_path": "prompts/core.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-09T15:00:00Z",
+            "type": "award",
+            "amount": 28,
+            "categoryId": "cat-kindness",
+            "description": "Seeded 28 points"
+          }
+        ],
+        "categories": [
+          {"id": "cat-kindness", "name": "Act of Kindness", "active": true}
+        ],
+        "wishlist": [],
+        "dailyNotes": []
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "cross-30-from-28",
+      "op": "award",
+      "input": {
+        "amount": 5,
+        "categoryId": "cat-kindness",
+        "description": "Crossed 30",
+        "timestamp": "2026-12-10T10:00:00Z",
+        "event_id": "evt-002",
+        "deposit_event_id": "evt-003"
+      },
+      "checks": {
+        "1": [
+          ["result", "/balance", "=", 3],
+          ["result", "/deposit_triggered", "=", true],
+          ["result", "/deposit_bonus_label", "=", "+$5"],
+          ["result", "", "integer_relation", {"left": {"sum": [{"field": "/balance"}, {"field": "/deposit_event/amount"}]}, "compare": "eq", "right": {"sum": [{"integer": "28"}, {"field": "/event/amount"}]}}],
+          ["world", "/kv/world/events", "count", 3],
+          ["world", "/kv/world/events/2/type", "=", "deposit"],
+          ["world", "/kv/world/events/2/amount", "=", 30]
+        ]
+      }
+    },
+    {
+      "id": "build-to-25",
+      "op": "award",
+      "input": {
+        "amount": 22,
+        "categoryId": "cat-kindness",
+        "description": "Build to 25",
+        "timestamp": "2026-12-10T10:10:00Z",
+        "event_id": "evt-004"
+      },
+      "checks": {
+        "2": [
+          ["result", "/balance", "=", 25],
+          ["result", "/deposit_triggered", "=", false]
+        ]
+      }
+    },
+    {
+      "id": "exact-30-from-25",
+      "op": "award",
+      "input": {
+        "amount": 5,
+        "categoryId": "cat-kindness",
+        "description": "Exact 30",
+        "timestamp": "2026-12-10T10:20:00Z",
+        "event_id": "evt-005",
+        "deposit_event_id": "evt-006"
+      },
+      "checks": {
+        "2": [
+          ["result", "/balance", "=", 0],
+          ["result", "/deposit_triggered", "=", true],
+          ["result", "", "integer_relation", {"left": {"sum": [{"field": "/balance"}, {"field": "/deposit_event/amount"}]}, "compare": "eq", "right": {"sum": [{"integer": "25"}, {"field": "/event/amount"}]}}],
+          ["world", "/kv/world/events", "count", 6],
+          ["world", "/kv/world/events/5/type", "=", "deposit"]
+        ]
+      }
+    },
+    {
+      "id": "seed-58-via-big-award",
+      "op": "award",
+      "input": {
+        "amount": 88,
+        "categoryId": "cat-kindness",
+        "description": "Big bonus leaving 58 after one deposit",
+        "timestamp": "2026-12-10T10:30:00Z",
+        "event_id": "evt-007",
+        "deposit_event_id": "evt-008"
+      },
+      "checks": {
+        "3": [
+          ["result", "/balance", "=", 58],
+          ["result", "/deposit_triggered", "=", true]
+        ]
+      }
+    },
+    {
+      "id": "no-double-fire-58-plus-5",
+      "op": "award",
+      "input": {
+        "amount": 5,
+        "categoryId": "cat-kindness",
+        "description": "63 triggers one deposit only",
+        "timestamp": "2026-12-10T10:40:00Z",
+        "event_id": "evt-009",
+        "deposit_event_id": "evt-010"
+      },
+      "checks": {
+        "3": [
+          ["result", "/balance", "=", 33],
+          ["result", "/deposit_triggered", "=", true],
+          ["result", "", "integer_relation", {"left": {"sum": [{"field": "/balance"}, {"field": "/deposit_event/amount"}]}, "compare": "eq", "right": {"sum": [{"integer": "58"}, {"field": "/event/amount"}]}}],
+          ["world", "/kv/world/events", "count", 10],
+          ["world", "/kv/world/events/9/type", "=", "deposit"]
+        ]
+      }
+    }
+  ]
+}

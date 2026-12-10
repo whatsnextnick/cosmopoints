@@ -1,0 +1,172 @@
+{
+  "entry_path": "prompts/parent-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [
+          {
+            "id": "evt-001",
+            "timestamp": "2026-12-09T15:00:00Z",
+            "type": "award",
+            "amount": 5,
+            "categoryId": "cat-kindness",
+            "description": "Shared toys"
+          }
+        ],
+        "categories": [
+          {"id": "cat-kindness", "name": "Act of Kindness", "active": true},
+          {"id": "cat-homework", "name": "Homework Hero", "active": true}
+        ],
+        "wishlist": [],
+        "dailyNotes": []
+      },
+      "config": {"parentPIN": "1234"}
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.read_config": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.write_config": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "open-parent",
+      "op": "render",
+      "input": {"state": {"unlocked": true, "today": "2026-12-10"}},
+      "checks": {
+        "1": [["html_exists", "form#category-create-form"]]
+      }
+    },
+    {
+      "id": "create-room-rescue",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "open-parent#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "category-create-form",
+          "fields": {"name": "Room Rescue"}
+        }
+      },
+      "checks": {
+        "1": [
+          ["result", "/state/active_categories", "count", 3],
+          ["world", "/kv/world/categories/2/name", "=", "Room Rescue"],
+          ["world", "/kv/world/categories/2/active", "=", true]
+        ]
+      }
+    },
+    {
+      "id": "rename-homework",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "create-room-rescue#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "category-rename-form",
+          "fields": {"categoryId": "cat-homework", "name": "Study Star"}
+        }
+      },
+      "checks": {
+        "2": [
+          ["world", "/kv/world/categories/1/id", "=", "cat-homework"],
+          ["world", "/kv/world/categories/1/name", "=", "Study Star"]
+        ]
+      }
+    },
+    {
+      "id": "retire-kindness",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "rename-homework#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "category-retire-form",
+          "fields": {"categoryId": "cat-kindness"}
+        }
+      },
+      "checks": {
+        "3": [
+          ["result", "/state/active_categories", "count", 2],
+          ["world", "/kv/world/categories/0/active", "=", false],
+          ["result", "/state/events/0/categoryName", "=", "Act of Kindness"]
+        ]
+      }
+    },
+    {
+      "id": "duplicate-rejected",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "retire-kindness#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "category-create-form",
+          "fields": {"name": "act of kindness"}
+        }
+      },
+      "checks": {
+        "4": [
+          ["result", "/state/category_error", "exists"],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/categories", "count", 3]
+        ]
+      }
+    },
+    {
+      "id": "empty-rejected",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "duplicate-rejected#/state"},
+        "event": {
+          "kind": "submit",
+          "target": "category-create-form",
+          "fields": {"name": "   "}
+        }
+      },
+      "checks": {
+        "4": [
+          ["result", "/state/category_error", "exists"],
+          ["calls", "storage.save_world", "=", 0],
+          ["world", "/kv/world/categories", "count", 3]
+        ]
+      }
+    }
+  ]
+}

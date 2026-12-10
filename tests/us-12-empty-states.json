@@ -1,0 +1,60 @@
+{
+  "entry_path": "prompts/kid-screen.prompt.md",
+  "initial_world": {
+    "kv": {
+      "world": {
+        "events": [],
+        "categories": [],
+        "wishlist": [],
+        "dailyNotes": []
+      }
+    }
+  },
+  "simulation": {
+    "storage.load_world": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    }
+  },
+  "steps": [
+    {
+      "id": "render-fresh-install",
+      "op": "render",
+      "input": {"state": {"today": "2026-12-10"}},
+      "checks": {
+        "1": [
+          ["html_exists", "p#empty-history"],
+          ["result", "/state/empty_history", "=", true],
+          ["calls", "storage.save_world", "=", 0]
+        ],
+        "2": [
+          ["html_exists", "p#empty-wishlist"],
+          ["result", "/state/empty_wishlist", "=", true]
+        ],
+        "3": [
+          ["html_exists", "p#empty-note"],
+          ["result", "/state/empty_note", "=", true],
+          ["world", "/kv/world/events", "count", 0],
+          ["world", "/kv/world/wishlist", "count", 0],
+          ["world", "/kv/world/dailyNotes", "count", 0]
+        ]
+      }
+    }
+  ]
+}
