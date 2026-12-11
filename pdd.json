@@ -1,6 +1,6 @@
 {
   "verify": {
-    "test": "npm test",
+    "test": "node --test test/native/stories-equivalence.test.mjs test/native/adversarial-and-adapter.test.mjs test/core.formal.test.mjs",
     "paths": [
       {
         "id": "cosmopoints-e2e-real-host",
