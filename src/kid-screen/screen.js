@@ -84,8 +84,7 @@ function renderWishlist(wishlist, balance) {
         if (canRedeem) {
           actionHtml = `<button id="redeem-${safeId}" type="button" class="btn btn--mint" data-action="redeem" data-id="${safeId}">Redeem</button>`;
         } else {
-          actionHtml = `<span class="wish-row__shortfall">${escapeHtml(needed)} more points to go</span>
-            <button id="redeem-${safeId}" type="button" class="btn btn--disabled" disabled="true" data-action="redeem" data-id="${safeId}">Redeem</button>`;
+          actionHtml = `<button id="redeem-${safeId}" type="button" class="btn btn--disabled" disabled="true" data-action="redeem" data-id="${safeId}">${escapeHtml(needed)} more points to go</button>`;
         }
       } else if (item.status === "redeemed") {
         badgeHtml = `<span class="badge badge--redeemed">Redeemed</span>`;

@@ -27,8 +27,15 @@ function safeResolve(baseDir, relPath) {
 
 export function createStaticServer() {
   return http.createServer((req, res) => {
-    const reqUrl = new URL(req.url || "/", "http://127.0.0.1");
-    let pathname = decodeURIComponent(reqUrl.pathname);
+    let pathname;
+    try {
+      const reqUrl = new URL(req.url || "/", "http://127.0.0.1");
+      pathname = decodeURIComponent(reqUrl.pathname);
+    } catch (_err) {
+      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Bad Request");
+      return;
+    }
 
     let filePath = null;
     if (pathname.startsWith("/src/")) {

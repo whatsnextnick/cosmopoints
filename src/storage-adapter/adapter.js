@@ -2,8 +2,12 @@
 
 import {
   createCore,
+  DEPOSIT_THRESHOLD,
   deriveBalance,
   isValidCalendarDate,
+  MAX_DESC_LEN,
+  MAX_NAME_LEN,
+  MAX_NOTE_LEN,
   MAX_POINTS,
 } from "../core/engine.js";
 import { createKidScreen } from "../kid-screen/screen.js";
@@ -79,7 +83,10 @@ function assertValidWorld(world) {
       typeof ev.amount !== "number" ||
       !Number.isSafeInteger(ev.amount) ||
       ev.amount < 1 ||
-      ev.amount > MAX_POINTS
+      ev.amount > MAX_POINTS ||
+      (ev.type === "deposit" && ev.amount !== DEPOSIT_THRESHOLD) ||
+      (ev.description !== undefined &&
+        (typeof ev.description !== "string" || ev.description.length > MAX_DESC_LEN))
     ) {
       throw new StorageError("storage_corrupt", "Saved mission events failed validation.");
     }
@@ -100,6 +107,7 @@ function assertValidWorld(world) {
       seenCatIds.has(cat.id) ||
       typeof cat.name !== "string" ||
       cat.name.trim().length === 0 ||
+      cat.name.length > MAX_NAME_LEN ||
       typeof cat.active !== "boolean"
     ) {
       throw new StorageError("storage_corrupt", "Saved mission categories failed validation.");
@@ -117,9 +125,15 @@ function assertValidWorld(world) {
       seenWishIds.has(w.id) ||
       typeof w.name !== "string" ||
       w.name.trim().length === 0 ||
+      w.name.length > MAX_NAME_LEN ||
+      (w.kidNote !== undefined &&
+        (typeof w.kidNote !== "string" || w.kidNote.length > MAX_DESC_LEN)) ||
       !WISHLIST_STATUSES.has(w.status)
     ) {
       throw new StorageError("storage_corrupt", "Saved wishlist items failed validation.");
+    }
+    if (w.status === "pending" && w.costPoints !== undefined) {
+      throw new StorageError("storage_corrupt", "Pending wishlist items must not include costPoints.");
     }
     if (w.status === "priced" || w.status === "redeemed") {
       if (
@@ -143,6 +157,7 @@ function assertValidWorld(world) {
       seenDates.has(note.date) ||
       typeof note.text !== "string" ||
       note.text.trim().length === 0 ||
+      note.text.length > MAX_NOTE_LEN ||
       !EDITORS.has(note.lastEditedBy)
     ) {
       throw new StorageError("storage_corrupt", "Saved daily notes failed validation.");
@@ -349,11 +364,19 @@ export function createAppShell({ storageBackend, nowFn = () => new Date() } = {}
 
   function switchRole(role) {
     if (role === "kid") {
-      // Auto-relock parent session whenever switching back to kid view
-      parentState = { unlocked: false, failed_pin_attempts: 0, pin_locked_out: false };
+      // Auto-relock parent session while preserving session PIN lockout counters
+      parentState = {
+        ...parentState,
+        unlocked: false,
+      };
       activeRole = "kid";
     } else if (role === "parent") {
-      parentState = { unlocked: false, failed_pin_attempts: 0, pin_locked_out: false };
+      if (activeRole !== "parent") {
+        parentState = {
+          ...parentState,
+          unlocked: false,
+        };
+      }
       activeRole = "parent";
     }
     return renderCurrent();
@@ -376,8 +399,9 @@ export function createAppShell({ storageBackend, nowFn = () => new Date() } = {}
       event: enrichedEvent,
     });
     parentState = out.state;
-    if (out.state.celebration_level === "award" || out.state.celebration_level === "deposit") {
-      pendingCelebration = out.state.celebration_level;
+    const level = out.state.celebration_level;
+    if (level === "deposit" || (level === "award" && pendingCelebration === "none")) {
+      pendingCelebration = level;
     }
     return { role: "parent", html: out.html, state: out.state };
   }

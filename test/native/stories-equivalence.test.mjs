@@ -295,6 +295,15 @@ for (const filename of scenarioFiles) {
       }
 
       const calls = port.getStepCalls();
+      const allChecks = Object.values(step.checks || {}).flat();
+      const expectsError = allChecks.some((c) => c[0] === "error");
+      if (!expectsError) {
+        assert.equal(
+          errorCode,
+          null,
+          `${filename} :: ${step.id}: unexpected error "${errorCode}"`
+        );
+      }
       for (const [criterionNum, checks] of Object.entries(step.checks || {})) {
         for (const check of checks) {
           runCheck(

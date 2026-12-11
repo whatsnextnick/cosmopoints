@@ -5,8 +5,16 @@ const bannerEl = document.getElementById("storage-banner");
 const tabKid = document.getElementById("tab-kid");
 const tabParent = document.getElementById("tab-parent");
 
+function resolveLocalStorage() {
+  try {
+    return window.localStorage;
+  } catch (_err) {
+    return null;
+  }
+}
+
 const shell = createAppShell({
-  storageBackend: window.localStorage,
+  storageBackend: resolveLocalStorage(),
   nowFn: () => new Date(),
 });
 

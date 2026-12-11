@@ -347,3 +347,173 @@ test("Storage Adapter real-host boundary: reload persistence, >4 KiB payload, co
     (err) => err.code === "storage_unavailable"
   );
 });
+
+import { createStaticServer } from "../../scripts/dev-server.mjs";
+
+test("Phase 6.3 Regression #1: switchRole preserves 3-strike PIN lockout and keeps active parent unlocked", () => {
+  const backend = makeMemoryBackend();
+  const shell = createAppShell({
+    storageBackend: backend,
+    nowFn: () => new Date("2026-12-10T12:00:00Z"),
+  });
+
+  shell.switchRole("parent");
+  for (let i = 0; i < 3; i += 1) {
+    shell.dispatch({ kind: "submit", target: "pin-form", fields: { pin: "0000" } });
+  }
+  const lockedOut = shell.dispatch({ kind: "submit", target: "pin-form", fields: { pin: "1234" } });
+  assert.equal(lockedOut.state.unlocked, false);
+  assert.equal(lockedOut.state.pin_locked_out, true);
+
+  // Clicking Parent tab or Kid -> Parent must NOT bypass session lockout
+  const afterParentClick = shell.switchRole("parent");
+  assert.equal(afterParentClick.state.pin_locked_out, true);
+  assert.equal(afterParentClick.state.failed_pin_attempts, 3);
+  const afterKidThenParent = (shell.switchRole("kid"), shell.switchRole("parent"));
+  assert.equal(afterKidThenParent.state.pin_locked_out, true);
+  const stillBlocked = shell.dispatch({ kind: "submit", target: "pin-form", fields: { pin: "1234" } });
+  assert.equal(stillBlocked.state.unlocked, false);
+  assert.equal(stillBlocked.state.pin_locked_out, true);
+
+  // Fresh shell: clicking already-active Parent tab while unlocked must NOT re-lock
+  const shell2 = createAppShell({
+    storageBackend: makeMemoryBackend(),
+    nowFn: () => new Date("2026-12-10T12:00:00Z"),
+  });
+  shell2.switchRole("parent");
+  shell2.dispatch({ kind: "submit", target: "pin-form", fields: { pin: "1234" } });
+  assert.equal(shell2.getParentUnlocked(), true);
+  shell2.switchRole("parent");
+  assert.equal(shell2.getParentUnlocked(), true);
+});
+
+test("Phase 6.3 Regression #2: deposit celebration precedence, MAX_SAFE_INTEGER IDs, parent deduct-form, strict validation & malformed URL 400", async () => {
+  // 1. Deposit celebration is not downgraded by a smaller follow-up award before switching to Kid
+  const backend = makeMemoryBackend();
+  const shell = createAppShell({
+    storageBackend: backend,
+    nowFn: () => new Date("2026-12-10T12:00:00Z"),
+  });
+  shell.switchRole("parent");
+  shell.dispatch({ kind: "submit", target: "pin-form", fields: { pin: "1234" } });
+  shell.dispatch({ kind: "submit", target: "category-create-form", fields: { name: "Kindness" } });
+  shell.dispatch({
+    kind: "submit",
+    target: "award-form",
+    fields: { amount: "32", categoryId: "cat-001", description: "Cross 30" },
+  });
+  shell.dispatch({
+    kind: "submit",
+    target: "award-form",
+    fields: { amount: "2", categoryId: "cat-001", description: "Small follow-up" },
+  });
+  const kidView = shell.switchRole("kid");
+  assert.equal(kidView.state.celebration_level, "deposit");
+  assert.equal(kidView.state.balance, 4);
+
+  // 2. Parent deduct-form valid deduct, floor-at-zero rejection, and fractional rejection
+  const port = makeTrackedPort();
+  const core = createCore(port);
+  const parent = createParentScreen(core, port);
+  const open = parent.render({ state: { unlocked: true, today: "2026-12-10" } });
+  const deducted = parent.handle_event({
+    state: open.state,
+    event: {
+      kind: "submit",
+      target: "deduct-form",
+      fields: { amount: "4", categoryId: "cat-kindness", description: "Skipped reading" },
+    },
+  });
+  assert.equal(deducted.state.balance, 8);
+  assert.equal(deducted.state.deduct_error, null);
+
+  port.reset();
+  const floorRejected = parent.handle_event({
+    state: deducted.state,
+    event: {
+      kind: "submit",
+      target: "deduct-form",
+      fields: { amount: "99", categoryId: "cat-kindness" },
+    },
+  });
+  assert.ok(floorRejected.state.deduct_error);
+  assert.equal(floorRejected.state.balance, 8);
+  assert.equal(port.getSaveCalls(), 0);
+
+  port.reset();
+  const fracRejected = parent.handle_event({
+    state: floorRejected.state,
+    event: {
+      kind: "submit",
+      target: "deduct-form",
+      fields: { amount: "1.5", categoryId: "cat-kindness" },
+    },
+  });
+  assert.ok(fracRejected.state.deduct_error);
+  assert.equal(port.getSaveCalls(), 0);
+
+  // 3. MAX_SAFE_INTEGER IDs never infinite-loop in nextSequentialId
+  const bigPort = makeTrackedPort({
+    events: [
+      { id: "evt-9007199254740991", timestamp: "2026-12-09T12:00:00Z", type: "award", amount: 5, categoryId: "cat-kindness" },
+      { id: "evt-9007199254740992", timestamp: "2026-12-09T12:00:01Z", type: "award", amount: 5, categoryId: "cat-kindness" },
+    ],
+    categories: [{ id: "cat-kindness", name: "Act of Kindness", active: true }],
+    wishlist: [],
+    dailyNotes: [],
+  });
+  const bigCore = createCore(bigPort);
+  const res = bigCore.award({ amount: 1, categoryId: "cat-kindness" });
+  assert.equal(res.event.id, "evt-9007199254740993");
+
+  // 4. Strict storage validation rejects tampered deposit amount !== 30 and pending item with costPoints
+  const badDepositBackend = makeMemoryBackend({
+    [STORAGE_KEY]: JSON.stringify({
+      schema_version: 1,
+      revision: 1,
+      world: {
+        events: [
+          { id: "evt-1", timestamp: "2026-12-09T12:00:00Z", type: "award", amount: 60 },
+          { id: "evt-2", timestamp: "2026-12-09T12:00:01Z", type: "deposit", amount: 50 },
+        ],
+        categories: [],
+        wishlist: [],
+        dailyNotes: [],
+      },
+      config: { parentPIN: "1234" },
+    }),
+  });
+  assert.throws(
+    () => createLocalStorageAdapter(badDepositBackend).load_world(),
+    (err) => err.code === "storage_corrupt"
+  );
+
+  const badPendingBackend = makeMemoryBackend({
+    [STORAGE_KEY]: JSON.stringify({
+      schema_version: 1,
+      revision: 1,
+      world: {
+        events: [],
+        categories: [],
+        wishlist: [{ id: "wish-1", name: "Rocket", status: "pending", costPoints: 10 }],
+        dailyNotes: [],
+      },
+      config: { parentPIN: "1234" },
+    }),
+  });
+  assert.throws(
+    () => createLocalStorageAdapter(badPendingBackend).load_world(),
+    (err) => err.code === "storage_corrupt"
+  );
+
+  // 5. Malformed percent-encoded URL returns HTTP 400 without crashing server
+  const server = createStaticServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port: srvPort } = server.address();
+  try {
+    const resp = await fetch(`http://127.0.0.1:${srvPort}/%E0%A4%A`);
+    assert.equal(resp.status, 400);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

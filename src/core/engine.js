@@ -72,25 +72,25 @@ function assertMaxLength(value, max, label) {
 }
 
 function nextSequentialId(prefix, existingItems) {
-  let maxNum = 0;
+  let maxNum = 0n;
   const re = new RegExp(`^${prefix}-(\\d+)$`);
   for (const item of existingItems) {
     if (item && typeof item.id === "string") {
       const m = re.exec(item.id);
       if (m) {
-        const parsed = Number(m[1]);
-        if (Number.isSafeInteger(parsed) && parsed > maxNum) {
+        const parsed = BigInt(m[1]);
+        if (parsed > maxNum) {
           maxNum = parsed;
         }
       }
     }
   }
   const existingIds = new Set(existingItems.map((i) => i.id));
-  let candidateNum = maxNum + 1;
-  let candidate = `${prefix}-${String(candidateNum).padStart(3, "0")}`;
+  let candidateNum = maxNum + 1n;
+  let candidate = `${prefix}-${candidateNum.toString().padStart(3, "0")}`;
   while (existingIds.has(candidate)) {
-    candidateNum += 1;
-    candidate = `${prefix}-${String(candidateNum).padStart(3, "0")}`;
+    candidateNum += 1n;
+    candidate = `${prefix}-${candidateNum.toString().padStart(3, "0")}`;
   }
   return candidate;
 }
