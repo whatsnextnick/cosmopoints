@@ -1,0 +1,14 @@
+{
+  "name": "cosmopoints",
+  "version": "1.0.0",
+  "description": "CosmoPoints — Neon space-themed family points app built with Prompt-Driven Development (PDD).",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/dev-server.mjs",
+    "test": "node --test test/native/*.test.mjs test/*.formal.test.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
