@@ -56,8 +56,9 @@ Size: medium (12 CORE Stories, 3 parts)
 
 | Id | Owner | Rule | Verified By |
 |---|---|---|---|
-| R1 | `core` | Floor-at-zero: balance can never go below `0`; a deduction larger than the current balance is rejected with a kid-friendly message and zero state mutation (no save calls). | US-3 (TV-3.2) |
-| R2 | `core` | Deposit fires exactly once per crossing: reaching 30 or more triggers one `+$5` deposit event, subtracts 30, and carries the remainder (including exact `30 -> 0` and `58 + 5 -> 33`). | US-4 (TV-4.1, TV-4.2, TV-4.3) |
-| R3 | `parent-screen` | Wrong PIN causes zero state mutation: entering an incorrect parent PIN is rejected with a friendly message, keeps parent controls locked, and leaves all state unchanged. | US-7 (TV-7.1) |
-| R4 | `core` | Event-sourced conservation and integer-only points: balance always equals the sum of append-only `PointEvent` records (`awards - deductions - 30 * deposits - redemptions`), and non-integer or non-positive point inputs are rejected with zero state mutation. | US-2, US-3, US-4, US-9 |
-| R5 | `kid-screen` | Inert user text (XSS guardrail): all user-entered text (event descriptions, wishlist names/notes, daily notes) renders as literal escaped text and never executes as HTML or script. | US-2 (TV-2.2) |
+| R1 | `core` | Floor-at-zero: balance can never go below `0`; a deduction larger than the current balance is rejected with a kid-friendly message and zero state mutation (no save calls). | `tests/us-03-deduct.json` (TV-3.2) |
+| R2 | `core` | Deposit fires exactly once per crossing: reaching 30 or more triggers one `+$5` deposit event, subtracts 30, and carries the remainder (including exact `30 -> 0` and `58 + 5 -> 33`). | `tests/us-04-deposit.json` (TV-4.1, TV-4.2, TV-4.3) |
+| R3 | `parent-screen` | Wrong PIN causes zero state mutation and locks out after 3 consecutive failed attempts; switching back to `kid-screen` always relocks `parent-screen`. | `tests/us-07-parent-gate.json` (TV-7.1, lockout) |
+| R4 | `core` | Event-sourced conservation, safe-integer cap (`1..10000`), duplicate-ID rejection, and append-only history: balance always equals `awards - deductions - 30 * deposits - redemptions`; non-integer/unsafe/duplicate inputs fail closed with zero saves. | `tests/us-02-award.json`, `tests/us-03-deduct.json`, `tests/us-04-deposit.json`, `tests/us-09-wishlist-redeem.json` |
+| R5 | `kid-screen` | Inert user text (XSS guardrail): all dynamic user text, attributes, textarea bodies, and error messages render as literal escaped text and never execute as HTML or script. | `tests/us-02-award.json` (TV-2.2), `tests/us-08-wishlist-add.json` |
+| R6 | `kid-screen` | Author and past-note integrity: `kid-screen` hardcodes `editor: "kid"` (no parent spoofing), past notes (`date < today`) are immutable, and clock rollbacks below existing note dates are rejected. | `tests/us-10-daily-note.json` (TV-10.1, TV-10.2) |

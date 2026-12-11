@@ -1,0 +1,26 @@
+# CosmoPoints — Phase 4.1 Adversarial & External-Premise Audit
+
+Conducted via a clean-context independent challenger pass (zero builder chat history) against `references/adversarial-audit.md` before entering Code Space.
+
+### Applicability
+**Applicable** — CosmoPoints encodes all three PDD audit triggers: a stateful points/milestone economy (`30 pts -> +$5` deposit carry, floor-at-zero conservation), a local PIN role gate across two screens, and browser `localStorage`/clock boundaries.
+
+### Findings & Resolutions
+
+| # | Category | Finding | Resolution Applied in Prompt Space |
+|---|---|---|---|
+| 1 | Abuse | `parent-screen` PIN gate had no brute-force lockout and role-switch back to `kid-screen` did not mandate relock. | Added 3-strike session lockout (`failed_pin_attempts`, `pin_locked_out`) in `prompts/parent-screen.prompt.md` + `tests/us-07-parent-gate.json` (`AC5`), consistent PIN trimming, and mandatory auto-relock on switch to `kid-screen` in `prompts/storage-adapter.prompt.md`. |
+| 2 | Boundary | `core` mutators accept no caller capability token; direct calls bypass `parent-screen`'s PIN gate. | Explicitly declared `core` as an unauthenticated local domain kernel whose role boundary lives in the UI shell (`Q1` demo-grade local role gate), to be stated honestly in `README.md`. |
+| 3 | Abuse | `Number.isInteger` + `/^[1-9]\d*$/` allowed 30-digit unsafe integers (`1e30`) and precision loss breaking conservation (`R4`). | Restricted `core` to `Number.isSafeInteger(n) && n >= 1 && n <= 10000` (with overflow guard) and `parent-screen` to strict string `/^[1-9]\d{0,4}$/` in `[1, 10000]`. |
+| 4 | Baseline | Single-fire deposit crossing makes `$5` payouts path-dependent (`90` once -> `$5` + 60 vs `3x30` -> `$15`). | **Intentional confirmed decision (`Q2` / `TV-4.3`):** Preserved single-fire per explicit human confirmation (`58 + 5 -> 33`, no double-fire) and documented the trade-off honestly rather than overriding human spec. |
+| 5 | Abuse | Caller-supplied `event_id` / `deposit_event_id` / `category_id` / `wishlist_id` lacked uniqueness and collision checks. | Added strict ID regex `/^[a-zA-Z0-9_-]{1,64}$/` (`invalid_id`), duplicate-ID refusal (`duplicate_id`, `event_id !== deposit_event_id`, 0 saves), and max-suffix-plus-1 auto-ID generation in `prompts/core.prompt.md`. |
+| 6 | Abuse | `kid-screen` `daily-note-form` accepted `fields.editor`, allowing a kid to spoof `"parent"` authorship. | Hardcoded `editor: "kid"` inside `prompts/kid-screen.prompt.md` (ignoring caller `editor`) and moved the parent-update step of `tests/us-10-daily-note.json` onto unlocked `prompts/parent-screen.prompt.md`. |
+| 7 | Boundary | `save_daily_note` lacked `YYYY-MM-DD` validation, clock-rollback protection, `date < today` filtering, and real live host clock wiring. | Added strict `YYYY-MM-DD` validation (`invalid_date`), monotonic `today >= max(dailyNotes.date)` check (`clock_rollback_rejected`), strict `date < today` past-notes filter in `prompts/core.prompt.md`, and live browser clock wiring in `prompts/storage-adapter.prompt.md`. |
+| 8 | Abuse | `storage-adapter` validated only top-level keys (allowing tampered events) and lacked cross-tab write protection. | Added deep per-record schema & non-negative balance validation on load (`storage_corrupt`), monotonic `revision` CAS + `window` `"storage"` listener in `prompts/storage-adapter.prompt.md`, and documented DevTools `localStorage` access honestly as a local-only v1 boundary. |
+| 9 | Abuse | Escaping prose did not explicitly cover HTML attributes, `<textarea>` bodies, or rendered error messages. | Extended escaping rule in `prompts/kid-screen.prompt.md` and `prompts/parent-screen.prompt.md` to cover all dynamic text nodes, HTML attributes, `<textarea>` bodies, and `p#*-error` outputs, paired with strict ID allowlisting. |
+| 10 | Boundary | Category rename vs retired-name reservation behavior needed explicit wording. | Clarified in `prompts/core.prompt.md` that `rename_category` updates the label in place for `Category.id` while retired category names stay reserved to avoid ambiguous history labels. |
+| 11 | Provenance | Unbounded user text could exhaust browser `localStorage` (~5 MiB UTF-16 quota). | Added fail-closed string length caps (`name <= 100`, `description`/`kidNote <= 300`, note `text <= 2000`, `text_too_long`) in `prompts/core.prompt.md` and documented the ~5 MiB quota in `prompts/storage-adapter.prompt.md`. |
+
+### Falsification / Kill Criteria (Before Final Code Ship)
+1. **Stateful adversarial probe (Phase 5 native + formal suite):** Any probe using unsafe/oversized numbers (`10001`, `Number.MAX_SAFE_INTEGER + 1`, `1e2`, `true`, `NaN`), duplicate `event_id` replay, `kid-screen` `editor: "parent"` spoof, clock-rollback past-note edit, attribute/`</textarea>` XSS across all text surfaces, or 3-strike PIN lockout must fail closed with **zero state mutation** and **zero unescaped HTML/attributes** — otherwise block release.
+2. **Real-browser host probe (Phase 5.4):** Verify real live local `today` date (not frozen at `"2026-12-10"`), auto-relock on switching from Parent to Kid tab, cross-reload persistence, corrupt-JSON fail-closed handling, and cross-tab `revision` protection — otherwise block release.

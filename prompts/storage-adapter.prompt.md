@@ -22,6 +22,7 @@ This thin adapter owns browser `localStorage` persistence and Day-0 local shell 
 ```json
 {
   "schema_version": 1,
+  "revision": 0,
   "world": {
     "events": [],
     "categories": [],
@@ -38,15 +39,19 @@ This thin adapter owns browser `localStorage` persistence and Day-0 local shell 
 
 Exact port bindings implemented for the linked checkable prompts:
 
-- `storage.load_world({ key: "world" })`: reads `"cosmopoints.world.v1"` from `localStorage`. When the key is absent (brand-new browser profile), returns `{ value: { events: [], categories: [], wishlist: [], dailyNotes: [] } }`. When present, parses and validates JSON structure and returns `{ value: envelope.world }` (throwing `storage_corrupt` if malformed).
-- `storage.save_world({ key: "world", value: world })`: reads current `"cosmopoints.world.v1"` (or default config `{ parentPIN: "1234" }` when absent; throws `storage_corrupt` without overwriting if existing JSON is corrupt), merges `world` with `config`, and writes atomically via `localStorage.setItem`.
+- `storage.load_world({ key: "world" })`: reads `"cosmopoints.world.v1"` from `localStorage`. When the key is absent (brand-new browser profile), returns `{ value: { events: [], categories: [], wishlist: [], dailyNotes: [] } }`. When present, parses and deeply validates JSON structure, every record's required fields, positive safe-integer `PointEvent.amount` values, non-negative derived balance, and ID allowlist, returning `{ value: envelope.world }` (throwing `storage_corrupt` if malformed or tampered).
+- `storage.save_world({ key: "world", value: world })`: reads current `"cosmopoints.world.v1"` (or default config `{ parentPIN: "1234" }` when absent; throws `storage_corrupt` without overwriting if existing JSON is corrupt), checks monotonic `revision` (failing closed with `storage_conflict` if another tab advanced `revision` since the last load), increments `revision`, merges `world` with `config`, and writes atomically via `localStorage.setItem`.
 - `storage.read_config({ key: "config" })`: reads `"cosmopoints.world.v1"`. When the key is absent (brand-new browser profile), returns `{ value: { parentPIN: "1234" } }`. When present, validates JSON structure and returns `{ value: envelope.config }` (throwing `storage_corrupt` if malformed).
-- `storage.write_config({ key: "config", value: config })`: reads current `"cosmopoints.world.v1"` (or empty default world when absent; throws `storage_corrupt` without overwriting if existing JSON is corrupt), updates `envelope.config` without altering `envelope.world`, and writes atomically via `localStorage.setItem`.
+- `storage.write_config({ key: "config", value: config })`: reads current `"cosmopoints.world.v1"` (or empty default world when absent; throws `storage_corrupt` without overwriting if existing JSON is corrupt), checks monotonic `revision`, increments `revision`, updates `envelope.config` without altering `envelope.world`, and writes atomically via `localStorage.setItem`.
 
 ## App shell bootstrap and cross-screen handoff
 
 - Mounts a single static browser app with a top role switch between `kid-screen` (default on load) and `parent-screen` (always starts locked), wired to the same `storage` port and `core` module. Zero external network calls.
+- **Role-switch auto-relock:** Switching from `parent-screen` back to `kid-screen` always resets `parent-screen` `unlocked` to `false` so leaving the kid view open never leaves parent controls unlocked.
+- **Live host clock:** The browser shell supplies the live local calendar date (`YYYY-MM-DD`) as `today` and `new Date().toISOString()` as `timestamp` on every render and mutation (never hardcoding a fixture date in production).
+- **Cross-tab refresh:** Subscribes to browser `window` `"storage"` events on `"cosmopoints.world.v1"` to reload fresh state when another tab writes.
 - **Celebration handoff (Journey J1):** When an award on `parent-screen` sets `celebration_level` to `"award"` or `"deposit"`, the shell forwards that `celebration_level` into `kid-screen`'s next `render` state so the kid sees the corresponding celebration banner until dismissed.
+- **Known local-only threat boundary:** Plaintext `localStorage` (~5 MiB UTF-16 browser quota) is user-inspectable via DevTools; this demo-grade role gate is honestly documented in the README as non-security.
 
 ## 2. Error mapping and failure behavior
 

@@ -13,7 +13,8 @@
             "lastEditedBy": "parent"
           }
         ]
-      }
+      },
+      "config": {"parentPIN": "1234"}
     }
   },
   "simulation": {
@@ -28,6 +29,26 @@
       "result_value_pointer": "/value"
     },
     "storage.save_world": {
+      "action": "key-value.put",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": "/value",
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.read_config": {
+      "action": "key-value.get",
+      "world_pointer": "/kv",
+      "key_argument_pointer": "/key",
+      "value_argument_pointer": null,
+      "item_key_pointer": null,
+      "item_value_pointer": null,
+      "result_template": {"value": null},
+      "result_value_pointer": "/value"
+    },
+    "storage.write_config": {
       "action": "key-value.put",
       "world_pointer": "/kv",
       "key_argument_pointer": "/key",
@@ -62,8 +83,7 @@
           "target": "daily-note-form",
           "fields": {
             "date": "2026-12-10",
-            "text": "Mastering multiplication facts",
-            "editor": "kid"
+            "text": "Mastering multiplication facts"
           }
         }
       },
@@ -77,17 +97,26 @@
       }
     },
     {
+      "id": "parent-opens-notes",
+      "entry_path": "prompts/parent-screen.prompt.md",
+      "op": "render",
+      "input": {"state": {"unlocked": true, "today": "2026-12-10"}},
+      "checks": {
+        "2": [["html_exists", "form#daily-note-form"]]
+      }
+    },
+    {
       "id": "parent-updates-today",
+      "entry_path": "prompts/parent-screen.prompt.md",
       "op": "handle_event",
       "input": {
-        "state": {"$step": "kid-writes-today#/state"},
+        "state": {"$step": "parent-opens-notes#/state"},
         "event": {
           "kind": "submit",
           "target": "daily-note-form",
           "fields": {
             "date": "2026-12-10",
-            "text": "Proud of your calm focus today",
-            "editor": "parent"
+            "text": "Proud of your calm focus today"
           }
         }
       },
@@ -103,14 +132,13 @@
       "id": "past-date-edit-rejected",
       "op": "handle_event",
       "input": {
-        "state": {"$step": "parent-updates-today#/state"},
+        "state": {"$step": "kid-writes-today#/state"},
         "event": {
           "kind": "submit",
           "target": "daily-note-form",
           "fields": {
             "date": "2026-12-09",
-            "text": "Trying to rewrite yesterday",
-            "editor": "kid"
+            "text": "Trying to rewrite yesterday"
           }
         }
       },

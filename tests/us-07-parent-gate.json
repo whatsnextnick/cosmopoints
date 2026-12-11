@@ -126,6 +126,69 @@
           ["world", "/kv/config/parentPIN", "=", "5678"]
         ]
       }
+    },
+    {
+      "id": "lock-session",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "update-pin#/state"},
+        "event": {"kind": "button", "target": "lock-parent", "value": null}
+      },
+      "checks": {
+        "5": [["result", "/state/unlocked", "=", false]]
+      }
+    },
+    {
+      "id": "wrong-pin-1",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "lock-session#/state"},
+        "event": {"kind": "submit", "target": "pin-form", "fields": {"pin": "0001"}}
+      },
+      "checks": {
+        "5": [["result", "/state/failed_pin_attempts", "=", 1], ["result", "/state/pin_locked_out", "=", false]]
+      }
+    },
+    {
+      "id": "wrong-pin-2",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "wrong-pin-1#/state"},
+        "event": {"kind": "submit", "target": "pin-form", "fields": {"pin": "0002"}}
+      },
+      "checks": {
+        "5": [["result", "/state/failed_pin_attempts", "=", 2], ["result", "/state/pin_locked_out", "=", false]]
+      }
+    },
+    {
+      "id": "wrong-pin-3-locks-out",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "wrong-pin-2#/state"},
+        "event": {"kind": "submit", "target": "pin-form", "fields": {"pin": "0003"}}
+      },
+      "checks": {
+        "5": [
+          ["result", "/state/failed_pin_attempts", "=", 3],
+          ["result", "/state/pin_locked_out", "=", true],
+          ["result", "/state/unlocked", "=", false]
+        ]
+      }
+    },
+    {
+      "id": "valid-pin-blocked-while-locked-out",
+      "op": "handle_event",
+      "input": {
+        "state": {"$step": "wrong-pin-3-locks-out#/state"},
+        "event": {"kind": "submit", "target": "pin-form", "fields": {"pin": "5678"}}
+      },
+      "checks": {
+        "5": [
+          ["result", "/state/unlocked", "=", false],
+          ["result", "/state/pin_locked_out", "=", true],
+          ["calls", "storage.write_config", "=", 0]
+        ]
+      }
     }
   ]
 }
