@@ -110,6 +110,7 @@
       "checks": {
         "2": [
           ["html_attr", "button#redeem-wish-001", "disabled", "=", "true"],
+          ["html_text", "button#redeem-wish-001", "=", "10 more points to go"],
           ["html_text", "ul#wishlist-list", "contains", "10 more points to go"],
           ["result", "/state/wishlist/0/can_redeem", "=", false],
           ["result", "/state/wishlist/0/points_needed", "=", 10]

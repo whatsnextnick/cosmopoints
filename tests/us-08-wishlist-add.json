@@ -105,6 +105,7 @@
         "3": [
           ["world", "/kv/world/wishlist", "count", 2],
           ["result", "/html", "not_contains", "<script>alert(1)</script>"],
+          ["result", "/html", "not_contains", "<img src=x onerror=alert(1)>"],
           ["html_text", "ul#wishlist-list", "contains", "<script>alert(1)</script>"]
         ]
       }

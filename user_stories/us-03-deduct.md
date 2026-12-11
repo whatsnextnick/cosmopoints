@@ -10,4 +10,4 @@ As a parent, I want to deduct points with a category and an optional description
 
 ## Rules to check
 
-- Floor-at-zero invariant. Forbidden: allowing the derived balance to drop below 0 or calling storage save when a deduction is rejected.
+- Floor-at-zero invariant. Forbidden: allowing the derived balance to drop below 0 or saving any change when a deduction is rejected.

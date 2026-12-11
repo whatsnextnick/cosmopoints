@@ -10,4 +10,4 @@ As a kid, I want to add a wishlist item with a name and an optional note about w
 
 ## Rules to check
 
-- Blank wishlist names fail closed. Forbidden: adding a nameless wishlist item or calling storage save on rejection.
+- Blank wishlist names fail closed. Forbidden: adding a nameless wishlist item or saving any change on rejection.

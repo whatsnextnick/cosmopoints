@@ -10,5 +10,5 @@ As a parent, I want to award points with a category and an optional description,
 
 ## Rules to check
 
-- Invalid award inputs fail closed. Forbidden: mutating events or calling storage save when amount or category is invalid.
+- Invalid award inputs fail closed. Forbidden: mutating saved events or point balance when amount or category is invalid.
 - User descriptions must render as inert text. Forbidden: interpreting HTML tags or script payloads.

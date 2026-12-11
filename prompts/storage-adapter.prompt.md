@@ -47,10 +47,11 @@ Exact port bindings implemented for the linked checkable prompts:
 ## App shell bootstrap and cross-screen handoff
 
 - Mounts a single static browser app with a top role switch between `kid-screen` (default on load) and `parent-screen` (always starts locked), wired to the same `storage` port and `core` module. Zero external network calls.
-- **Role-switch auto-relock:** Switching from `parent-screen` back to `kid-screen` always resets `parent-screen` `unlocked` to `false` so leaving the kid view open never leaves parent controls unlocked.
+- **Role-switch auto-relock & lockout persistence:** Switching from `parent-screen` back to `kid-screen` always resets `parent-screen` `unlocked` to `false` while **preserving `failed_pin_attempts` and `pin_locked_out` for the session** so switching tabs cannot bypass the 3-attempt PIN lockout. Clicking the already-active `parent` tab does not reset an active parent session.
 - **Live host clock:** The browser shell supplies the live local calendar date (`YYYY-MM-DD`) as `today` and `new Date().toISOString()` as `timestamp` on every render and mutation (never hardcoding a fixture date in production).
 - **Cross-tab refresh:** Subscribes to browser `window` `"storage"` events on `"cosmopoints.world.v1"` to reload fresh state when another tab writes.
-- **Celebration handoff (Journey J1):** When an award on `parent-screen` sets `celebration_level` to `"award"` or `"deposit"`, the shell forwards that `celebration_level` into `kid-screen`'s next `render` state so the kid sees the corresponding celebration banner until dismissed.
+- **Celebration handoff (Journey J1):** When an award on `parent-screen` sets `celebration_level` to `"award"` or `"deposit"`, the shell forwards that `celebration_level` into `kid-screen`'s next `render` state until dismissed, preserving `"deposit"` precedence so a smaller follow-up award never downgrades an unseen `+$5` deposit celebration.
+- **Safe browser storage boot:** Browser startup resolves `window.localStorage` lazily inside a `try/catch` (passing `null` if blocked by private-browsing/security policies) so `#storage-banner` always renders cleanly instead of aborting module load.
 - **Known local-only threat boundary:** Plaintext `localStorage` (~5 MiB UTF-16 browser quota) is user-inspectable via DevTools; this demo-grade role gate is honestly documented in the README as non-security.
 
 ## 2. Error mapping and failure behavior
@@ -62,7 +63,8 @@ All storage errors fail closed by throwing a structured error `{ code, message }
 | `localStorage` unavailable (private browsing / security restriction) | Throws `{ code: "storage_unavailable", message: "Local browser storage is unavailable." }`; the shell renders a non-destructive warning banner without losing in-memory view. |
 | `QuotaExceededError` on `setItem` | Throws `{ code: "storage_quota_exceeded", message: "Browser storage is full; changes were not saved." }`; previous stored snapshot remains intact. |
 | Corrupt or non-JSON payload in `"cosmopoints.world.v1"` | Throws `{ code: "storage_corrupt", message: "Saved mission data could not be read." }` on both reads and writes; never overwrites the corrupt key without an explicit user reset action. |
-| Missing required top-level fields (`world` or `config`) | Throws `{ code: "storage_corrupt", message: "Saved mission data is incomplete." }` rather than fabricating partial records. |
+| Missing required top-level fields (`world` or `config`) or invalid record schema (`deposit` amount !== 30, negative balance, `pending` item with `costPoints`) | Throws `{ code: "storage_corrupt", message: "Saved mission data is incomplete." }` rather than fabricating partial records. |
+| Cross-tab stale `revision` on write (`save_world` / `write_config`) | Throws `{ code: "storage_conflict", message: "Mission data changed in another tab; please refresh before saving." }`; leaves the newer tab's saved snapshot intact and surfaces a non-destructive warning banner in the shell. |
 
 ## 3. Real-host verification cases
 
