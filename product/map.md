@@ -15,8 +15,8 @@ Size: medium (12 CORE Stories, 3 parts)
 
 | Screen | Part | Purpose | States | Drawing |
 |---|---|---|---|---|
-| Kid Mission Dashboard | `kid-screen` | Displays current point balance, 30-point fuel gauge, mission log history, wishlist, daily note, and locked parent-control entry in a neon space theme. | `normal`, `empty`, `locked`, `celebration`, `deposit` | Planned (`.ui.svg` mockups to be added before Try) |
-| Parent Mission Control | `parent-screen` | Gates parent-only actions behind a PIN, then provides award/deduct forms, category management, wishlist pricing, and PIN configuration. | `locked`, `normal`, `empty`, `celebration`, `deposit` | Planned (`.ui.svg` mockups to be added before Try) |
+| Kid Mission Dashboard | `kid-screen` | Displays current point balance, 30-point fuel gauge, mission log history, wishlist, daily note, and locked parent-control entry in a neon space theme. | `normal`, `empty`, `locked`, `celebration`, `deposit` | `prompts/views/kid-screen--normal__dashboard.ui.svg` |
+| Parent Mission Control | `parent-screen` | Gates parent-only actions behind a PIN, then provides award/deduct forms, category management, wishlist pricing, and PIN configuration. | `locked`, `normal`, `empty`, `celebration`, `deposit` | `prompts/views/parent-screen--normal__control.ui.svg` |
 
 ## Stories
 

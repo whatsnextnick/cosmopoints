@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-label="Parent Mission Control unlocked view in neon space theme">
+  <title>CosmoPoints Parent Mission Control</title>
+  <desc>Neon space Parent Mission Control showing PIN lock button, current balance 12, Award Points form, Deduct Points form, Category Management, Wishlist Pricing, and Mission Log.</desc>
+  <defs>
+    <linearGradient id="parentBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050816"/>
+      <stop offset="55%" stop-color="#0D1333"/>
+      <stop offset="100%" stop-color="#190E33"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="820" fill="url(#parentBg)"/>
+
+  <g aria-label="Parent header bar">
+    <title>Parent Control Header</title>
+    <rect x="32" y="24" width="1136" height="72" rx="16" fill="#10183B" stroke="#FF4FD8" stroke-width="2"/>
+    <text x="60" y="69" fill="#FF4FD8" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">PARENT MISSION CONTROL</text>
+    <text x="470" y="67" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">Balance: 12 pts</text>
+    <rect x="974" y="40" width="170" height="40" rx="12" fill="#2A1647" stroke="#FF4FD8" stroke-width="1.5"/>
+    <text x="1059" y="66" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Lock Session</text>
+  </g>
+
+  <g aria-label="Award points form panel">
+    <title>Award Points</title>
+    <rect x="32" y="116" width="552" height="316" rx="20" fill="#10193B" stroke="#39FF88" stroke-width="2"/>
+    <text x="60" y="158" fill="#39FF88" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Award Points</text>
+
+    <text x="60" y="194" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Positive Integer Amount</text>
+    <rect x="60" y="206" width="180" height="44" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="78" y="234" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="16">5</text>
+
+    <text x="260" y="194" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Active Category</text>
+    <rect x="260" y="206" width="296" height="44" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="278" y="234" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="16">Act of Kindness</text>
+
+    <text x="60" y="282" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Description (optional, rendered inert)</text>
+    <rect x="60" y="294" width="496" height="44" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="78" y="322" fill="#C9D6F8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Shared toys with sister</text>
+
+    <rect x="60" y="360" width="210" height="48" rx="12" fill="#39FF88"/>
+    <text x="165" y="390" text-anchor="middle" fill="#050816" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Award Points</text>
+  </g>
+
+  <g aria-label="Deduct points form panel">
+    <title>Deduct Points</title>
+    <rect x="608" y="116" width="560" height="316" rx="20" fill="#10193B" stroke="#FF6B8B" stroke-width="2"/>
+    <text x="636" y="158" fill="#FF6B8B" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Deduct Points (Floor at 0)</text>
+
+    <text x="636" y="194" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Positive Integer Amount</text>
+    <rect x="636" y="206" width="180" height="44" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="654" y="234" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="16">4</text>
+
+    <text x="836" y="194" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Active Category</text>
+    <rect x="836" y="206" width="304" height="44" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="854" y="234" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="16">Homework Hero</text>
+
+    <text x="636" y="282" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Reason (optional)</text>
+    <rect x="636" y="294" width="504" height="44" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="654" y="322" fill="#C9D6F8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Skipped reading mission</text>
+
+    <rect x="636" y="360" width="210" height="48" rx="12" fill="#FF6B8B"/>
+    <text x="741" y="390" text-anchor="middle" fill="#050816" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Deduct Points</text>
+  </g>
+
+  <g aria-label="Category management panel">
+    <title>Manage Categories</title>
+    <rect x="32" y="452" width="552" height="336" rx="20" fill="#10193B" stroke="#00F0FF" stroke-width="2"/>
+    <text x="60" y="494" fill="#00F0FF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Manage Categories</text>
+
+    <rect x="60" y="514" width="356" height="46" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="78" y="543" fill="#7D93C9" font-family="Segoe UI, Arial, sans-serif" font-size="16">New category name...</text>
+    <rect x="430" y="514" width="126" height="46" rx="10" fill="#00F0FF"/>
+    <text x="493" y="543" text-anchor="middle" fill="#050816" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Create</text>
+
+    <rect x="60" y="580" width="496" height="58" rx="12" fill="#16224F" stroke="#2D468F" stroke-width="1.5"/>
+    <text x="80" y="615" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600">Act of Kindness</text>
+    <text x="536" y="615" text-anchor="end" fill="#FFD166" font-family="Segoe UI, Arial, sans-serif" font-size="16">Rename · Retire</text>
+
+    <rect x="60" y="652" width="496" height="58" rx="12" fill="#16224F" stroke="#2D468F" stroke-width="1.5"/>
+    <text x="80" y="687" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600">Homework Hero</text>
+    <text x="536" y="687" text-anchor="end" fill="#FFD166" font-family="Segoe UI, Arial, sans-serif" font-size="16">Rename · Retire</text>
+
+    <text x="60" y="756" fill="#8FA3D9" font-family="Segoe UI, Arial, sans-serif" font-size="16">Retired categories disappear from dropdowns but stay on past history.</text>
+  </g>
+
+  <g aria-label="Wishlist pricing and PIN settings panel">
+    <title>Wishlist Pricing and PIN Settings</title>
+    <rect x="608" y="452" width="560" height="336" rx="20" fill="#10193B" stroke="#FFD166" stroke-width="2"/>
+    <text x="636" y="494" fill="#FFD166" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Wishlist Pricing and PIN</text>
+
+    <rect x="636" y="514" width="504" height="96" rx="12" fill="#16224F" stroke="#2D468F" stroke-width="1.5"/>
+    <text x="656" y="548" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Lego rocket (awaiting price)</text>
+    <rect x="656" y="562" width="140" height="36" rx="8" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="674" y="586" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="16">20</text>
+    <rect x="812" y="562" width="160" height="36" rx="8" fill="#FFD166"/>
+    <text x="892" y="586" text-anchor="middle" fill="#050816" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Set Cost (pts)</text>
+
+    <text x="636" y="656" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Change Parent PIN (demo role gate)</text>
+    <rect x="636" y="672" width="320" height="46" rx="10" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="656" y="701" fill="#7D93C9" font-family="Segoe UI, Arial, sans-serif" font-size="16">New PIN...</text>
+    <rect x="972" y="672" width="168" height="46" rx="10" fill="#FF4FD8"/>
+    <text x="1056" y="701" text-anchor="middle" fill="#050816" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Update PIN</text>
+    <text x="636" y="756" fill="#8FA3D9" font-family="Segoe UI, Arial, sans-serif" font-size="16">Locked state shows PIN form only and hides all parent controls.</text>
+  </g>
+</svg>

@@ -24,6 +24,12 @@
 - `storage.read_config({ key: "config" })` -> `{ value: { parentPIN } | null }`
 - `storage.write_config({ key: "config", value: { parentPIN } })` -> persists updated `Config` (never called on wrong PIN, missing PIN, or empty PIN).
 
+## Appearance
+
+Fidelity: Relational
+
+![Parent Mission Control](views/parent-screen--normal__control.ui.svg)
+
 ## Screen layout and HTML contract
 
 ### Initial open (`render`)

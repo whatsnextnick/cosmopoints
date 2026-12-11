@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-label="Kid Mission Dashboard in neon space theme">
+  <title>CosmoPoints Kid Mission Dashboard</title>
+  <desc>Neon space dashboard showing 12 points balance, 12/30 fuel gauge with 18 points to go, locked parent badge, mission log history, wishlist with awaiting price item, and shared daily note.</desc>
+  <defs>
+    <linearGradient id="spaceBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050816"/>
+      <stop offset="55%" stop-color="#0B1230"/>
+      <stop offset="100%" stop-color="#140D2E"/>
+    </linearGradient>
+    <linearGradient id="fuelBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="100%" stop-color="#FF4FD8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="820" fill="url(#spaceBg)"/>
+
+  <g aria-label="Starfield background">
+    <circle cx="95" cy="60" r="2" fill="#FFFFFF" opacity="0.8"/>
+    <circle cx="260" cy="42" r="1.5" fill="#00F0FF" opacity="0.7"/>
+    <circle cx="520" cy="30" r="2" fill="#FFD166" opacity="0.8"/>
+    <circle cx="840" cy="54" r="1.5" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="1120" cy="70" r="2" fill="#FF4FD8" opacity="0.8"/>
+    <circle cx="1150" cy="410" r="1.8" fill="#00F0FF" opacity="0.6"/>
+  </g>
+
+  <g aria-label="Top navigation header">
+    <title>Header bar</title>
+    <rect x="32" y="24" width="1136" height="72" rx="16" fill="#0F1736" stroke="#263B7A" stroke-width="2"/>
+    <text x="60" y="69" fill="#00F0FF" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">COSMOPOINTS</text>
+    <text x="290" y="67" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Kid Mission Dashboard</text>
+    <rect x="892" y="40" width="252" height="40" rx="20" fill="#1C1438" stroke="#FF4FD8" stroke-width="1.5"/>
+    <text x="1018" y="66" text-anchor="middle" fill="#FF9BE9" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Parent controls locked</text>
+  </g>
+
+  <g aria-label="Fuel gauge hero card">
+    <title>Mission Fuel Gauge</title>
+    <rect x="32" y="116" width="1136" height="176" rx="20" fill="#10193B" stroke="#00F0FF" stroke-width="2"/>
+    <text x="64" y="156" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">CURRENT MISSION FUEL</text>
+    <text x="64" y="218" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="800">12</text>
+    <text x="140" y="214" fill="#00F0FF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">pts</text>
+
+    <text x="320" y="160" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">12/30</text>
+    <text x="1132" y="160" text-anchor="end" fill="#39FF88" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">18 points to go toward +$5</text>
+
+    <rect x="320" y="182" width="812" height="32" rx="16" fill="#1B2859" stroke="#314B99" stroke-width="1.5"/>
+    <rect x="320" y="182" width="325" height="32" rx="16" fill="url(#fuelBar)"/>
+    <text x="320" y="246" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Every 30 points triggers an automatic +$5 deposit celebration and carries your remainder.</text>
+  </g>
+
+  <g aria-label="Mission log history panel">
+    <title>Mission Log</title>
+    <rect x="32" y="312" width="552" height="476" rx="20" fill="#10193B" stroke="#263B7A" stroke-width="2"/>
+    <text x="60" y="354" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Mission Log (Newest First)</text>
+
+    <rect x="56" y="378" width="504" height="92" rx="14" fill="#16224F" stroke="#2D468F" stroke-width="1.5"/>
+    <text x="76" y="410" fill="#39FF88" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">+5</text>
+    <text x="132" y="410" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">Homework Hero</text>
+    <text x="540" y="410" text-anchor="end" fill="#8FA3D9" font-family="Segoe UI, Arial, sans-serif" font-size="16">2026-12-10</text>
+    <text x="76" y="444" fill="#C9D6F8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Finished space math mission early</text>
+
+    <rect x="56" y="486" width="504" height="92" rx="14" fill="#16224F" stroke="#2D468F" stroke-width="1.5"/>
+    <text x="76" y="518" fill="#39FF88" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">+7</text>
+    <text x="132" y="518" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600">Act of Kindness</text>
+    <text x="540" y="518" text-anchor="end" fill="#8FA3D9" font-family="Segoe UI, Arial, sans-serif" font-size="16">2026-12-09</text>
+    <text x="76" y="552" fill="#C9D6F8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Helped tidy the reading corner</text>
+
+    <rect x="56" y="594" width="504" height="76" rx="14" fill="#1E1842" stroke="#FFD166" stroke-width="1.5"/>
+    <text x="76" y="628" fill="#FFD166" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">+$5 (-30) Deposit Highlight Style</text>
+    <text x="76" y="654" fill="#D9CFF8" font-family="Segoe UI, Arial, sans-serif" font-size="16">Deposits and redemptions appear with distinct neon accents</text>
+  </g>
+
+  <g aria-label="Wishlist and daily note column">
+    <title>Wishlist Panel</title>
+    <rect x="608" y="312" width="560" height="236" rx="20" fill="#10193B" stroke="#263B7A" stroke-width="2"/>
+    <text x="636" y="354" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Space Wishlist</text>
+
+    <rect x="632" y="374" width="512" height="82" rx="14" fill="#16224F" stroke="#314B99" stroke-width="1.5"/>
+    <text x="652" y="406" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Lego rocket</text>
+    <text x="652" y="436" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">For building a Mars launchpad</text>
+    <rect x="974" y="392" width="150" height="36" rx="18" fill="#2A1F4D" stroke="#FF4FD8" stroke-width="1.5"/>
+    <text x="1049" y="416" text-anchor="middle" fill="#FF9BE9" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">awaiting price</text>
+
+    <rect x="632" y="472" width="356" height="48" rx="12" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="652" y="502" fill="#7D93C9" font-family="Segoe UI, Arial, sans-serif" font-size="16">Add a wishlist reward...</text>
+    <rect x="1002" y="472" width="142" height="48" rx="12" fill="#00F0FF"/>
+    <text x="1073" y="502" text-anchor="middle" fill="#050816" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Add Item</text>
+
+    <title>Shared Daily Note</title>
+    <rect x="608" y="568" width="560" height="220" rx="20" fill="#10193B" stroke="#263B7A" stroke-width="2"/>
+    <text x="636" y="610" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Shared Daily Note (2026-12-10)</text>
+    <rect x="632" y="628" width="512" height="72" rx="12" fill="#0B112B" stroke="#3A57A8" stroke-width="1.5"/>
+    <text x="652" y="662" fill="#A9B8E8" font-family="Segoe UI, Arial, sans-serif" font-size="16">What are we mastering today?</text>
+    <rect x="984" y="716" width="160" height="44" rx="12" fill="#39FF88"/>
+    <text x="1064" y="744" text-anchor="middle" fill="#050816" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Save Note</text>
+    <text x="636" y="744" fill="#8FA3D9" font-family="Segoe UI, Arial, sans-serif" font-size="16">Past notes (2026-12-09) stay read-only</text>
+  </g>
+</svg>

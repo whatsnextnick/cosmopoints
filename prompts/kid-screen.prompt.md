@@ -16,6 +16,12 @@
 - **Celebration states:** `div#celebration-banner` carries `data-celebration` set to `"none"`, `"award"` (subtle animation for normal awards), or `"deposit"` (full celebration displaying `"+$5"` when a 30-point deposit occurred). Clicking `button#dismiss-celebration` resets `celebration_level` to `"none"` without altering balance or history.
 - **Friendly empty states:** When `events` is empty, render `p#empty-history` with encouraging copy (e.g. `"No missions logged yet — complete your first act of kindness to launch your fuel gauge!"`) and no fabricated events. When `wishlist` is empty, render `p#empty-wishlist` inviting the kid to add a dream reward. When `today_note` is null, render `p#empty-note` inviting today's reflection.
 
+## Appearance
+
+Fidelity: Relational
+
+![Kid Mission Dashboard](views/kid-screen--normal__dashboard.ui.svg)
+
 ## Screen layout and HTML contract
 
 ### Initial open (`render`)
