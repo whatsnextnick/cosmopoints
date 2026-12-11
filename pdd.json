@@ -1,0 +1,14 @@
+{
+  "verify": {
+    "test": "npm test",
+    "paths": [
+      {
+        "id": "cosmopoints-e2e-real-host",
+        "name": "CosmoPoints local static server and unmocked J1-J4 persistence journeys",
+        "when": ["src/**", "public/**", "scripts/**"],
+        "run": "node scripts/verify.mjs",
+        "needs": []
+      }
+    ]
+  }
+}
