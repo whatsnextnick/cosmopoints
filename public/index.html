@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CosmoPoints — Space Mission Fuel</title>
+  <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+  <div class="cosmos-shell">
+    <nav class="top-nav" aria-label="Role switch">
+      <div class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span>COSMOPOINTS</span>
+      </div>
+      <div class="role-tabs">
+        <button id="tab-kid" type="button" class="tab-btn tab-btn--active">Kid Dashboard</button>
+        <button id="tab-parent" type="button" class="tab-btn">Parent Mission Control</button>
+      </div>
+    </nav>
+    <div id="storage-banner" class="storage-banner" role="alert" hidden></div>
+    <main id="app-root"></main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
