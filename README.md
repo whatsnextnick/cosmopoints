@@ -6,6 +6,25 @@ This repository is built end-to-end with **Prompt-Driven Development (PDD)**: Pr
 
 ---
 
+## Screenshots
+
+### Kid Mission Dashboard — `+$5` Deposit Celebration & Fuel Gauge
+![Kid Mission Dashboard with +$5 deposit milestone celebration and 3/30 fuel gauge](docs/screenshots/01-kid-dashboard-deposit.png)
+
+### Kid View — Event-Sourced Mission Log, Affordability-Gated Wishlist & Shared Daily Note
+![Mission Log with gold +$5 deposit highlight, Space Wishlist with points-to-go buttons, and Shared Daily Note](docs/screenshots/02-mission-log-and-wishlist.png)
+
+### Parent Mission Control — Fail-Closed PIN Gate
+![Parent Mission Control locked behind demo PIN gate](docs/screenshots/03-parent-pin-gate.png)
+
+### Parent Mission Control — Award, Deduct (Floor at 0) & Category Management
+![Unlocked Parent Mission Control showing Award Points, Deduct Points, and Manage Categories](docs/screenshots/04-parent-mission-control.png)
+
+### Parent Mission Control — Wishlist Pricing, Shared Daily Note & PIN Settings
+![Parent Mission Control showing Wishlist Pricing, Shared Daily Note, and Parent PIN settings](docs/screenshots/05-parent-pricing-note-pin.png)
+
+---
+
 ## Architecture
 
 CosmoPoints is **event-sourced**: the point balance is never stored directly as a mutable counter — it is always derived by summing append-only `PointEvent` records (`awards - deductions - 30 per deposit - redemption costs`). History is the single source of truth.
